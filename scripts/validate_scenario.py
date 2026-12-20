@@ -14,6 +14,7 @@ from pathlib import Path
 VALID_GENRES = {"game", "trpg", "murder-mystery"}
 VALID_VISIBILITY = {"creator_only", "gm_only", "player_public"}
 VALID_REL_STAGES = {"초면", "안면", "신뢰", "경계", "적대"}
+META_LEAK_TERMS = ["세력 구도", "괴이 법칙", "괴이의 법칙", "법칙을 실험", "법칙 ②", "법칙 ①", "클라이맥스", "복선 회수", "엔딩 분기"]
 
 
 def is_nonempty_str(val) -> bool:
@@ -261,6 +262,12 @@ def validate_scenario(data) -> tuple[list[str], list[str]]:
                     choices = sc.get("choices")
                     if not is_nonempty_str(sc.get("clue")) or not isinstance(choices, list) or len(choices) < 3:
                         errors.append(f"[TRPG] scenes[{idx}]에 clue 또는 3개 이상의 choices가 필요합니다.")
+                    if isinstance(choices, list):
+                        for cidx, ch_txt in enumerate(choices):
+                            if isinstance(ch_txt, str):
+                                for mterm in META_LEAK_TERMS:
+                                    if mterm in ch_txt:
+                                        errors.append(f"[COHERENCE-C3] scenes[{idx}].choices[{cidx}]에 GM 메타 용어 노출: '{mterm}'")
             for ek in ["endingTrue", "endingNormal", "endingBad"]:
                 if not is_nonempty_str(rt.get(ek)):
                     errors.append(f"[TRPG] 필수 엔딩 누락: '{ek}'")
