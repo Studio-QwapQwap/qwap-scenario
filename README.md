@@ -26,17 +26,22 @@ qwapqwap-scenario-skill/
 │  ├─ memory-and-secrets.md          # 기억·관계 원장 & 정보 비대칭·시점 분리
 │  ├─ review-rubric.md               # 이중 검수 기준 ('빈틈없는가' / '맛있는가')
 │  └─ schema.md                      # 공통 JSON/Markdown 스키마 (+ TaleMoa 호환)
+├─ prompts/
+│  ├─ 01_world_and_plot.md           # 세계관 설계자 · 플롯 작가 프롬프트
+│  ├─ 02_character_and_memory.md     # 캐릭터 작가(기억·관계 원장) 프롬프트
+│  ├─ 03_director_and_branching.md   # 연출 감독 · 분기 설계자 프롬프트
+│  └─ 04_independent_reviewer.md     # 독립 서사 검수자(이중 검수) 프롬프트
 ├─ scripts/
 │  └─ validate_scenario.py           # 표준 라이브러리 Python 자동 검증 스크립트
 └─ examples/
+   ├─ game_sample.json               # 게임 모듈 검증 예제 (모티프 전복·기억 연속성)
    ├─ trpg_sample.json               # TRPG 검증 예제
    └─ mm_sample.json                 # 머더미스터리 검증 예제
 ```
 
 ## 검증 스크립트 실행
 ```bash
-python scripts/validate_scenario.py examples/trpg_sample.json
-python scripts/validate_scenario.py examples/mm_sample.json
+python scripts/validate_scenario.py examples/game_sample.json examples/trpg_sample.json examples/mm_sample.json
 ```
 
 ## 개발 로드맵

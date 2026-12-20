@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "id": "game-sample-01",
+  "title": "유리 천장의 도시, 에텔리아",
+  "genreModule": "game",
+  "theme": "완벽한 안전을 대가로 잊어버린 것들을 마주할 용기",
+  "targetEmotion": "경이로움이 서늘한 진실로 뒤집힐 때 남는 깊은 여운과 성찰",
+  "motifReframing": {
+    "motif": "도시 하늘을 덮은 투명한 유리 천장과 황금빛 인공 태양",
+    "earlyMeaning": "바깥의 폭풍을 막아 주는 경이롭고 포근한 안식처",
+    "lateMeaning": "주민들의 기억과 탈출로를 가두는 거대한 관측 수조"
+  },
+  "publicSummary": "폭풍 위의 유리 천장 도시 '에텔리아'에서 기록 보관원으로 일하는 주인공이, 사라진 어제의 기록을 추적하며 도시의 찬란한 풍경 뒤에 숨겨진 진실과 마주하는 서사 중심 어드벤처입니다.",
+  "forbiddenSpoilerTerms": ["관측 수조", "인공 기억 소거 장치"],
+  "canon": [
+    "에텔리아는 매일 아침 07:00에 황금빛 인공 태양이 켜지며 하루가 시작된다.",
+    "도시 외곽 유리벽 너머는 출입이 금지되어 있으며, 모든 주민은 매일 밤 '안온의 종소리'를 듣는다."
+  ],
+  "timeline": [
+    { "id": "ev-d1-01", "order": 1, "timeLabel": "Day 1 · 09:00", "event": "주인공이 구시장 만물상에서 주인 '하민'과 낡은 망원경 렌즈를 거래하며 친분을 쌓음", "participants": ["char-protag", "char-hamin"], "visibility": "player_public" },
+    { "id": "ev-d1-02", "order": 2, "timeLabel": "Day 1 · 23:00", "event": "안온의 종소리가 울릴 때 주인공의 귀마개가 우연히 빠져 기억 소거가 불완전하게 작동함", "participants": ["char-protag"], "visibility": "gm_only" },
+    { "id": "ev-d2-01", "order": 3, "timeLabel": "Day 2 · 09:30", "event": "만물상 주인 하민이 어제 함께 고친 망원경을 기억하며 주인공에게 지하 통로 열쇠를 건넴", "participants": ["char-protag", "char-hamin"], "visibility": "player_public" }
+  ],
+  "foreshadowing": [
+    { "id": "fs-01", "setupScene": "Chapter 1 · 유리 전망대", "payoffScene": "Chapter 3 · 천장 제어실", "description": "유리 천장에 비친 새 그림자가 바깥이 아니라 안쪽에서 투사된 영상임이 드러남" },
+    { "id": "fs-02", "setupScene": "Chapter 1 · 구시장 만물상", "payoffScene": "Chapter 2 · Day 2 재방문", "description": "하민이 귀마개 대용으로 쓰던 오래된 놋쇠 방울이 종소리 차단의 열쇠로 회수됨" }
+  ],
+  "characterMemories": [
+    {
+      "characterId": "char-protag",
+      "name": "서윤 (기록 보관원)",
+      "desire": "사라진 어제의 기록이 왜 지워졌는지 스스로 확인하고 싶음",
+      "knownFacts": ["ev-d1-01", "ev-d1-02", "ev-d2-01"],
+      "secretsHeld": ["안온의 종소리 이후에도 어제의 기억이 남아 있음을 숨김"],
+      "relationships": [
+        { "targetId": "char-hamin", "stage": "신뢰", "lastEventId": "ev-d2-01", "toneNote": "Day 1 망원경 거래 이후 편하게 속내를 터놓는 어조" }
+      ]
+    },
+    {
+      "characterId": "char-hamin",
+      "name": "하민 (만물상 주인)",
+      "desire": "도시의 반복되는 망각 속에서도 소중한 사람들의 흔적을 지켜내고 싶음",
+      "knownFacts": ["ev-d1-01", "ev-d2-01"],
+      "secretsHeld": ["오래전 유리벽 너머에서 들어온 외부인의 수첩을 보관 중"],
+      "relationships": [
+        { "targetId": "char-protag", "stage": "신뢰", "lastEventId": "ev-d2-01", "toneNote": "초면처럼 대하지 않고 '어제 고친 망원경은 잘 보이나?'로 자연스럽게 이어 말함" }
+      ]
+    }
+  ],
+  "reviewStatus": {
+    "reviewerIndependent": true,
+    "coherencePassed": true,
+    "craftPassed": true,
+    "notes": "Day 1→Day 2 기억 연속성 및 유리 천장 모티프 리프레이밍 검수 통과"
+  },
+  "gameRuntime": {
+    "chapters": [
+      { "id": "ch-1", "title": "1장 · 황금빛 아침", "playGoal": "구시장 만물상에서 렌즈 수리 및 전망대 관측", "narrativeGoal": "도시의 경이로움과 미세한 위화감 심기", "worldFlags": ["met_hamin", "fixed_telescope"] },
+      { "id": "ch-2", "title": "2장 · 지워지지 않은 어제", "playGoal": "Day 2 만물상 재방문 및 지하 수로 열쇠 획득", "narrativeGoal": "하민과의 기억 공유를 통해 도시의 통제 구조 확인", "worldFlags": ["hamin_trust", "found_basement_key"] },
+      { "id": "ch-3", "title": "3장 · 유리 천장 아래", "playGoal": "천장 제어실 도달 및 종소리 장치 처리 선택", "narrativeGoal": "초반의 경이로운 유리 천장이 불안의 상징으로 전복됨", "worldFlags": ["truth_revealed"] }
+    ],
+    "endings": [
+      { "id": "end-true", "title": "진엔딩 · 깨진 유리 너머의 바람", "condition": "hamin_trust AND truth_revealed", "emotion": "서늘하지만 스스로 선택한 자유의 여운" },
+      { "id": "end-normal", "title": "노멀 엔딩 · 홀로 깨어 있는 기록자", "condition": "truth_revealed", "emotion": "침묵 속에서 진실을 기록하는 고독한 결의" }
+    ]
+  }
+}

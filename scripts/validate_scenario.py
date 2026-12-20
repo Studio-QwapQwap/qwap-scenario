@@ -154,6 +154,19 @@ def validate_scenario(data: dict) -> tuple[list[str], list[str]]:
             if not rt.get("truth"):
                 errors.append("[MM] truth(진상 공개)가 비어 있습니다.")
 
+    # 9. Optional Game runtime validation
+    grt = data.get("gameRuntime")
+    if isinstance(grt, dict):
+        chapters = grt.get("chapters", [])
+        endings = grt.get("endings", [])
+        if len(chapters) < 2:
+            errors.append("[GAME] gameRuntime.chapters는 최소 2장 이상 필요합니다.")
+        for idx, ch in enumerate(chapters):
+            if not ch.get("playGoal") or not ch.get("narrativeGoal"):
+                errors.append(f"[GAME] chapters[{idx}]에 playGoal 또는 narrativeGoal이 누락되었습니다.")
+        if len(endings) < 2:
+            errors.append("[GAME] gameRuntime.endings는 최소 2개 이상 필요합니다.")
+
     return errors, warnings
 
 
