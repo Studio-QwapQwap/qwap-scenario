@@ -21,7 +21,7 @@
     { "id": "ev-02", "order": 2, "timeLabel": "Day 1 · 02:15", "event": "기계실 톱니바퀴가 쇠지렛대로 멈추고 하룬의 회중시계가 끼임", "participants": ["npc-harun"], "visibility": "gm_only" }
   ],
   "foreshadowing": [
-    { "id": "fs-01", "setupScene": "1장 · 부두 입구", "payoffScene": "4장 · 발광실", "description": "부두의 젖은 밧줄이 밀수단 보트의 정박 흔적으로 회수됨" }
+    { "id": "fs-01", "setupScene": "1장 · 부두 입구", "payoffScene": "4장 · 3층 발광실", "description": "부두의 젖은 밧줄이 밀수단 보트의 정박 흔적으로 회수됨" }
   ],
   "characterMemories": [
     {

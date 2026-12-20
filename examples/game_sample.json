@@ -22,8 +22,8 @@
     { "id": "ev-d2-01", "order": 3, "timeLabel": "Day 2 · 09:30", "event": "만물상 주인 하민이 어제 함께 고친 망원경을 기억하며 주인공에게 지하 통로 열쇠를 건넴", "participants": ["char-protag", "char-hamin"], "visibility": "player_public" }
   ],
   "foreshadowing": [
-    { "id": "fs-01", "setupScene": "Chapter 1 · 유리 전망대", "payoffScene": "Chapter 3 · 천장 제어실", "description": "유리 천장에 비친 새 그림자가 바깥이 아니라 안쪽에서 투사된 영상임이 드러남" },
-    { "id": "fs-02", "setupScene": "Chapter 1 · 구시장 만물상", "payoffScene": "Chapter 2 · Day 2 재방문", "description": "하민이 귀마개 대용으로 쓰던 오래된 놋쇠 방울이 종소리 차단의 열쇠로 회수됨" }
+    { "id": "fs-01", "setupScene": "1장 · 황금빛 아침", "payoffScene": "3장 · 유리 천장 아래", "description": "유리 천장에 비친 새 그림자가 바깥이 아니라 안쪽에서 투사된 영상임이 드러남" },
+    { "id": "fs-02", "setupScene": "1장 · 황금빛 아침", "payoffScene": "2장 · 지워지지 않은 어제", "description": "하민이 귀마개 대용으로 쓰던 오래된 놋쇠 방울이 종소리 차단의 열쇠로 회수됨" }
   ],
   "characterMemories": [
     {
