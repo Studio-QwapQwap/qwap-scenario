@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sc-02",
+  "title": "붉은 서재의 초대장",
+  "genreModule": "murder-mystery",
+  "theme": "탐욕이 만든 작은 균열이 어떻게 진실을 드러내는가",
+  "targetEmotion": "흩어진 거짓말을 하나로 꿰뚫었을 때의 추리 쾌감",
+  "motifReframing": {
+    "motif": "폭우 속 붉은 서재의 난로 불빛",
+    "earlyMeaning": "폭우를 피해 모인 우아한 경매 전야의 온기",
+    "lateMeaning": "각자의 비밀과 배신이 타오르던 밀실의 압박감"
+  },
+  "publicSummary": "폭우로 고립된 저택의 서재에서 고서 수집가가 쓰러진 채 발견됩니다. 초대받은 손님들은 각자의 비밀을 감춘 채 단서를 조사하고 토론을 통해 진실을 밝힙니다.",
+  "forbiddenSpoilerTerms": ["진범은 조카", "조카가 정원 테라스로"],
+  "canon": [
+    "20시 30분 폭우로 산장 진입 다리가 유실되어 외부인은 들어올 수 없다.",
+    "서재는 안쪽 복도 문과 정원 쪽 테라스 문 두 곳으로 연결된다."
+  ],
+  "timeline": [
+    { "id": "ev-01", "order": 1, "timeLabel": "20:50", "event": "조카가 비옷을 걸치고 정원 쪽 복도로 이동(집사 목격)", "participants": ["char-nephew", "char-butler"], "visibility": "gm_only" },
+    { "id": "ev-02", "order": 2, "timeLabel": "21:00", "event": "붉은 서재에서 계약서 파기 다툼 및 사건 발생", "participants": ["char-nephew"], "visibility": "creator_only" }
+  ],
+  "foreshadowing": [
+    { "id": "fs-01", "setupScene": "1차 조사 · 서재 문고리", "payoffScene": "2차 추궁 · 조카 구두", "description": "서재 문고리의 붉은 진흙이 조카의 젖은 구두와 일치함" }
+  ],
+  "characterMemories": [
+    {
+      "characterId": "char-butler",
+      "name": "집사",
+      "desire": "산장의 명예와 자신의 오랜 충성심을 증명하고 싶음",
+      "knownFacts": ["ev-01"],
+      "secretsHeld": ["도련님을 감싸려 처음엔 목격담을 숨김"],
+      "relationships": [
+        { "targetId": "char-nephew", "stage": "경계", "lastEventId": "ev-01", "toneNote": "예의를 갖추지만 진흙 이야기에 동요" }
+      ]
+    },
+    {
+      "characterId": "char-nephew",
+      "name": "조카",
+      "desire": "채무를 갚기 위해 상속 배제 계약서를 없애고 싶음",
+      "knownFacts": ["ev-01", "ev-02"],
+      "secretsHeld": ["정원 테라스로 서재에 침입해 계약서를 찢음"],
+      "relationships": [
+        { "targetId": "char-butler", "stage": "경계", "lastEventId": "ev-01", "toneNote": "집사의 시선을 피하려 함" }
+      ]
+    },
+    {
+      "characterId": "char-dealer",
+      "name": "고서 상인",
+      "desire": "자신의 위작 거래가 들키지 않고 무사히 산장을 떠나고 싶음",
+      "knownFacts": [],
+      "secretsHeld": ["과거 위작 고서를 납품한 영수증이 벽난로 옆에 남음"],
+      "relationships": [
+        { "targetId": "char-butler", "stage": "안면", "lastEventId": "ev-01", "toneNote": "응접실에서 지나가는 집사를 목격함" }
+      ]
+    }
+  ],
+  "reviewStatus": {
+    "reviewerIndependent": true,
+    "coherencePassed": true,
+    "craftPassed": true,
+    "notes": "솔버블리티(진흙+구두+목격담 교차 검증) 및 스포일러 분리 검수 통과"
+  },
+  "talemoaRuntime": {
+    "mode": "MM",
+    "role": "초대받은 고서 감정사",
+    "clues": [
+      "서재 문고리의 진흙 자국",
+      "찢어진 경매 계약서",
+      "벽난로 옆 미완성 영수증",
+      "조카 방의 젖은 구두"
+    ],
+    "suspects": [
+      { "name": "집사", "alibi": "와인 창고 정리", "confront": "조카의 정원 이동 목격 실토", "isCulprit": false },
+      { "name": "조카", "alibi": "2층 객실 휴식", "confront": "구두 진흙과 계약서 추궁에 크게 동요", "isCulprit": true },
+      { "name": "고서 상인", "alibi": "응접실 차 마심", "confront": "위작은 시인하나 열쇠 없음", "isCulprit": false }
+    ],
+    "truth": "진범은 [조카]였습니다! 정원 테라스로 침입해 계약서를 찢고 사건을 일으켰습니다."
+  }
+}

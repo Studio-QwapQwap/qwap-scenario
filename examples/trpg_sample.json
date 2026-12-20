@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sc-01",
+  "title": "별빛 등대의 마지막 기록",
+  "genreModule": "trpg",
+  "theme": "누군가를 지키기 위해 침묵을 택한 이의 진실을 밝히는 연대",
+  "targetEmotion": "안개가 걷힌 뒤 찾아오는 묵직한 안도와 연대감",
+  "motifReframing": {
+    "motif": "루멘포드 항구의 꺼진 등대 불빛",
+    "earlyMeaning": "항로를 잃게 만든 공포와 고립의 상징",
+    "lateMeaning": "밀수단으로부터 마을을 지키려던 등대지기의 의지"
+  },
+  "publicSummary": "불이 꺼진 해안 등대에서 사라진 등대지기의 항해 일지를 추적하며 작은 항구 마을의 비밀을 탐험하는 입문용 단편 시나리오입니다.",
+  "forbiddenSpoilerTerms": ["밀수단이 강제로 소등", "암호 신호표"],
+  "canon": [
+    "루멘포드 별빛 등대는 30년간 단 한 번도 꺼진 적이 없다.",
+    "등대지기 하룬은 마을 사람들에게 신망이 두터운 노인이다."
+  ],
+  "timeline": [
+    { "id": "ev-01", "order": 1, "timeLabel": "Day 0 · 23:40", "event": "검은 보트가 부두에 접안해 등대 입구로 접근", "participants": ["npc-fisher"], "visibility": "gm_only" },
+    { "id": "ev-02", "order": 2, "timeLabel": "Day 1 · 02:15", "event": "기계실 톱니바퀴가 쇠지렛대로 멈추고 하룬의 회중시계가 끼임", "participants": ["npc-harun"], "visibility": "gm_only" }
+  ],
+  "foreshadowing": [
+    { "id": "fs-01", "setupScene": "1장 · 부두 입구", "payoffScene": "4장 · 발광실", "description": "부두의 젖은 밧줄이 밀수단 보트의 정박 흔적으로 회수됨" }
+  ],
+  "characterMemories": [
+    {
+      "characterId": "npc-fisher",
+      "name": "늙은 어부",
+      "desire": "폭풍 속 귀항하는 아들의 배를 무사히 지켜내고 싶음",
+      "knownFacts": ["ev-01"],
+      "secretsHeld": ["보복이 두려워 검은 보트 이야기를 처음엔 숨김"],
+      "relationships": [
+        { "targetId": "npc-harun", "stage": "신뢰", "lastEventId": "ev-01", "toneNote": "30년 친구를 걱정하는 떨리는 어조" }
+      ]
+    },
+    {
+      "characterId": "npc-harun",
+      "name": "등대지기 하룬",
+      "desire": "마을의 안전과 등대의 명예를 지킴",
+      "knownFacts": ["ev-02"],
+      "secretsHeld": ["항해 일지에 밀수단 거래 기록을 남겨 둠"],
+      "relationships": [
+        { "targetId": "npc-fisher", "stage": "신뢰", "lastEventId": "ev-01", "toneNote": "마을 동료에 대한 깊은 신뢰" }
+      ]
+    }
+  ],
+  "reviewStatus": {
+    "reviewerIndependent": true,
+    "coherencePassed": true,
+    "craftPassed": true,
+    "notes": "시간선·기억 원장 정합성 및 모티프 리프레이밍 검수 통과"
+  },
+  "talemoaRuntime": {
+    "mode": "TRPG",
+    "roles": [
+      { "id": "scout", "name": "항구 탐색가", "desc": "관찰 +2", "stats": { "investigate": 2, "talk": 0, "act": 1 } },
+      { "id": "envoy", "name": "마을 교섭가", "desc": "설득 +2", "stats": { "investigate": 1, "talk": 2, "act": 0 } },
+      { "id": "sailor", "name": "베테랑 선원", "desc": "돌파 +2", "stats": { "investigate": 0, "talk": 1, "act": 2 } }
+    ],
+    "scenes": [
+      { "name": "1장 · 부두 입구", "desc": "빗물에 젖은 부두 끝 철문.", "clue": "어부의 증언", "item": "황동 열쇠", "choices": ["조사한다", "묻는다", "진입한다"] },
+      { "name": "2장 · 1층 숙소", "desc": "흩어진 항해 일지.", "clue": "찢긴 항해 일지", "item": "암호 쪽지", "choices": ["조사한다", "살핀다", "올라간다"] },
+      { "name": "3장 · 2층 기계실", "desc": "멈춘 톱니바퀴와 회중시계.", "clue": "은빛 회중시계", "item": "비상 레버", "choices": ["조사한다", "복구한다", "올라간다"] },
+      { "name": "4장 · 3층 발광실", "desc": "꺼진 렌즈와 연료 밸브.", "clue": "밀수 암호표", "item": "부싯돌", "choices": ["점화한다", "폭로한다", "조사한다"] }
+    ],
+    "endingTrue": "진엔딩 · 별빛의 수호자",
+    "endingNormal": "노멀 엔딩 · 무사 귀환",
+    "endingBad": "배드 엔딩 · 꺼진 불빛"
+  }
+}
