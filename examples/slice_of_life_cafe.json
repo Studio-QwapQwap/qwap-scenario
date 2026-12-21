@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0",
+  "id": "game-slice-of-life-cafe-01",
+  "title": "비 개인 오후 4시의 골목 책방",
+  "genreModule": "game",
+  "tone": "slice-of-life",
+  "theme": "거창한 기적이 아니어도, 누군가의 사소한 취향을 기억해 주는 마음이 하루를 바꾼다",
+  "targetEmotion": "따뜻한 홍차 한 잔을 마신 뒤 남는 잔잔하고 다정한 여운",
+  "motifReframing": {
+    "motif": "창가 테이블의 낡은 찻잔과 햇살에 바랜 노란 책갈피",
+    "arc": "quiet_resonance",
+    "earlyMeaning": "손님이 드문 작은 골목 책방의 조용하고 단조로운 오후 4시 풍경",
+    "lateMeaning": "서로의 이야기를 기억해 준 단골들이 다시 모여 웃음 짓는 다정한 약속의 자리"
+  },
+  "publicSummary": "오래된 골목 모퉁이에서 작은 책방 겸 찻집을 운영하는 주인공이, 사흘의 오후 4시 동안 찾아오는 단골 손님들의 작은 취향과 사연을 기억하며 따뜻한 변화를 만들어 가는 일상 서사 게임입니다.",
+  "forbiddenSpoilerTerms": [],
+  "canon": [
+    { "fact": "골목 책방 '오후 4시'는 매일 오후 4시 정각에 창가로 햇살이 가장 길게 들어온다.", "visibility": "player_public" },
+    { "fact": "창가 고양이 '보리'는 계피 향이 나는 따뜻한 우유를 가장 좋아한다.", "visibility": "player_public" }
+  ],
+  "timeline": [
+    { "id": "ev-d1-01", "order": 1, "timeLabel": "Day 1 · 16:00", "event": "퇴사 후 방황하던 단골 지우가 책방 창가에서 시집 한 권과 캐모마일 차를 주문함", "participants": ["char-protag", "char-jiwoo"], "visibility": "player_public" },
+    { "id": "ev-d2-01", "order": 2, "timeLabel": "Day 2 · 16:15", "event": "할아버지 목수 영철이 손녀에게 줄 그림책을 고르며 서툰 고민을 털어놓음", "participants": ["char-protag", "char-youngchul"], "visibility": "player_public" }
+  ],
+  "foreshadowing": [
+    { "id": "fs-01", "setupScene": "1장 · 비 개인 첫날 오후 4시", "payoffScene": "3장 · 창가 테이블의 작은 낭독회", "description": "첫날 지우가 시집 사이에 끼워 두고 간 노란 책갈피가 셋째 날 손녀의 그림책과 자연스럽게 이어짐" }
+  ],
+  "characterMemories": [
+    {
+      "characterId": "char-protag",
+      "name": "주인공 (책방 주인)",
+      "desire": "이 작은 골목 책방이 누구에게나 편히 숨 돌릴 수 있는 공간이 되길 바람",
+      "knownFacts": ["ev-d1-01", "ev-d2-01"],
+      "secretsHeld": [],
+      "relationships": [
+        { "targetId": "char-jiwoo", "stage": "안면", "lastEventId": "ev-d1-01", "toneNote": "지우가 캐모마일 차에 꿀을 반 스푼만 넣는다는 걸 조용히 기억해 둠" },
+        { "targetId": "char-youngchul", "stage": "안면", "lastEventId": "ev-d2-01", "toneNote": "영철 할아버지의 무뚝뚝한 말투 뒤에 숨은 다정함을 알아봄" }
+      ]
+    },
+    {
+      "characterId": "char-jiwoo",
+      "name": "지우 (그림책 지망생)",
+      "desire": "포기했던 그림 그리기를 다시 시작할 작은 용기를 얻고 싶음",
+      "knownFacts": ["ev-d1-01"],
+      "secretsHeld": ["스케치북 마지막 장에 책방 고양이 보리를 그려 두었음"],
+      "relationships": [
+        { "targetId": "char-protag", "stage": "안면", "lastEventId": "ev-d1-01", "toneNote": "조심스럽지만 자기 차 취향을 기억해 주는 주인에게 조금씩 마음을 엶" }
+      ]
+    },
+    {
+      "characterId": "char-youngchul",
+      "name": "영철 (골목 목수 할아버지)",
+      "desire": "오랜만에 놀러 오는 손녀에게 직접 만든 책꽂이와 딱 맞는 그림책을 선물하고 싶음",
+      "knownFacts": ["ev-d2-01"],
+      "secretsHeld": ["책방의 삐걱거리는 창틀을 몰래 고쳐 주려 공구를 챙겨 옴"],
+      "relationships": [
+        { "targetId": "char-protag", "stage": "안면", "lastEventId": "ev-d2-01", "toneNote": "말수는 적지만 따뜻한 보리차 한 잔에 금세 웃음을 보임" }
+      ]
+    }
+  ],
+  "reviewStatus": {
+    "reviewerIndependent": true,
+    "coherencePassed": true,
+    "craftPassed": true,
+    "genreFitPassed": true,
+    "notes": "일상물(slice-of-life) 톤 검증: 어둠 전복 없이 일상의 재발견(quiet_resonance) 모티프와 기억 원장 기반 따뜻한 멀티 엔딩 검수 통과"
+  },
+  "gameRuntime": {
+    "chapters": [
+      { "id": "ch-1", "title": "1장 · 비 개인 첫날 오후 4시", "playGoal": "지우의 캐모마일 차 취향을 기억하고 책갈피를 챙겨 두기", "narrativeGoal": "단조로운 오후 4시에 작은 온기가 스며들기 시작함", "worldFlags": ["remembered_chamomile", "kept_bookmark"] },
+      { "id": "ch-2", "title": "2장 · 톱밥 냄새 나는 둘째 날", "playGoal": "영철 할아버지와 손녀를 위한 그림책 고르기 및 지우와 인사 잇기", "narrativeGoal": "서로 모르던 두 단골의 취향이 책방을 매개로 자연스럽게 연결됨", "worldFlags": ["helped_youngchul", "connected_regulars"] },
+      { "id": "ch-3", "title": "3장 · 창가 테이블의 작은 낭독회", "playGoal": "오후 4시 햇살 아래 지우의 스케치북과 할아버지의 책꽂이를 함께 펼치기", "narrativeGoal": "평범하던 창가 자리가 따뜻한 약속의 공간으로 재발견됨", "worldFlags": ["hosted_reading"] }
+    ],
+    "endings": [
+      { "id": "end-true", "title": "진엔딩 · 오후 4시의 작은 낭독회", "condition": "remembered_chamomile AND connected_regulars AND hosted_reading", "emotion": "서로의 사소한 기억이 이어져 만들어진 포근하고 벅찬 미소" },
+      { "id": "end-normal", "title": "노멀 엔딩 · 고요한 창가의 단골들", "condition": "hosted_reading", "emotion": "크지 않지만 오래 남는 평온한 일상의 온기" }
+    ]
+  },
+  "runtimeConfig": {
+    "realtimeModes": ["game_npc", "game_director"],
+    "narrationDensity": "novel",
+    "clockLabel": "하루의 시간"
+  },
+  "worldRules": [
+    {
+      "id": "rule-serve-tea",
+      "label": "취향을 기억한 차 대접",
+      "keywords": ["차", "캐모마일", "꿀", "보리차", "홍차", "우유", "건네", "대접"],
+      "stat": "화술",
+      "strongHit": "말없이 건넨 찻잔에서 딱 그 사람이 좋아하던 향기가 피어오릅니다. 상대가 깜짝 놀라며 환하게 웃어, 책방 안 공기가 한층 더 따뜻해집니다.",
+      "partialHit": "따뜻한 차 한 잔에 어색함이 녹아내립니다. 잠깐 찻잔이 달그락거렸지만 오히려 편안한 웃음이 번집니다.",
+      "miss": "차 온도를 살짝 놓쳐 찻잎이 조금 진하게 우러났지만, 상대가 '진해서 더 좋네요'라며 다정하게 받아 줍니다.",
+      "worldFlags": { "warm_tea_served": true }
+    }
+  ],
+  "standaloneContent": {
+    "game": {
+      "chapterNarration": {
+        "ch-1": "소나기가 멎은 오후 4시, 젖은 골목 너머로 투명한 햇살이 책방 유리창을 비춥니다. 꿀 반 스푼을 곁들인 캐모마일 차를 내려놓자, 지우가 시집 사이에 끼워 둔 노란 책갈피를 만지작거리며 처음으로 긴 숨을 내쉽니다.",
+        "ch-2": "다음 날 오후, 나무 향기를 풍기며 들어선 영철 할아버지가 서툰 손길로 그림책 코너를 기웃거립니다. 어제 지우가 남겨 둔 작은 고양이 스케치 이야기를 조심스레 꺼내자, 할아버지의 눈가에 환한 주름이 잡힙니다.",
+        "ch-3": "셋째 날 오후 4시. 영철 할아버지가 짜 온 작은 원목 책꽂이 위로 지우의 손그림 동화 초안이 나란히 놓입니다. 고양이 보리가 햇살 속에 길게 기지개를 켜는 사이, 낡은 책방에 작고 다정한 박수 소리가 울려 퍼집니다."
+      },
+      "npcDialogues": {
+        "char-jiwoo": {
+          "ch-1": "지우가 찻잔을 두 손으로 감싸 쥐며 조용히 웃습니다. \"꿀 반 스푼 넣는 걸… 어쩌다 아셨어요? 그냥 여기 앉아 있으니까 마음이 조금 놓이네요.\"",
+          "ch-2": "문을 열고 들어온 지우가 반갑게 손을 흔듭니다. \"어제 두고 간 노란 책갈피 챙겨 두셨다면서요? 감사해요. 그리고… 혹시 저기 계신 할아버지가 찾으시는 그림책, 제가 그려 둔 고양이 이야기랑 닮은 것 같아요.\"",
+          "ch-3": "지우가 스케치북을 조심스레 펼치며 눈을 반짝입니다. \"처음엔 그냥 비 피하러 들어온 오후 4시였는데, 이제는 제가 제일 기다리는 시간이 됐어요.\""
+        },
+        "char-youngchul": {
+          "ch-2": "할아버지가 쑥스러운 듯 목덜미를 긁적입니다. \"허허, 요즘 애들은 어떤 그림책을 좋아하나 몰라서… 아, 저 아가씨가 그림을 그린다구? 고양이 그림 참 정겹게 잘 그렸네.\"",
+          "ch-3": "할아버지가 새 책꽂이를 창가에 반듯하게 놓으며 웃습니다. \"창틀 삐걱거리는 것도 슬쩍 고쳐 놨네. 다음 주엔 손녀 데리고 또 보리차 마시러 와야겠어.\""
+        }
+      }
+    }
+  }
+}

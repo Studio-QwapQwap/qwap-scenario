@@ -1,0 +1,707 @@
+{
+  "packageFormat": "qwapqwap-knowledge-v1",
+  "version": 3,
+  "createdAt": "2026-12-20T16:12:36+00:00",
+  "updatedAt": "2026-12-20T16:14:34+00:00",
+  "precedenceRule": "creator_canon > scenario_worldRules > explicit_genre_rules > knowledge_package > default_parser",
+  "intentRules": [
+    {
+      "id": "v1-intent-earnest-dialogue",
+      "intentId": "social_persuade",
+      "label": "진심 어린 대화 · 입장 표명 · 공감 교섭",
+      "keywords": [
+        "신념",
+        "입장",
+        "사연",
+        "눈을 바라",
+        "솔직",
+        "속마음",
+        "진심",
+        "배려",
+        "손을 내민",
+        "함께",
+        "분담",
+        "회유",
+        "조약",
+        "정중",
+        "단호",
+        "쉬었다",
+        "물어",
+        "묻는다",
+        "말 걸"
+      ],
+      "preferredStats": [
+        "화술",
+        "관찰",
+        "talk",
+        "설득"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v1-intent-signal-distract",
+      "intentId": "craft_use",
+      "label": "주변 사물 응용 · 시선 분산 · 신호 연출",
+      "keywords": [
+        "시선",
+        "신호",
+        "암호",
+        "두드리",
+        "날려",
+        "접어",
+        "깃발",
+        "반사",
+        "채워",
+        "흔들",
+        "주의",
+        "꺼내",
+        "울림",
+        "그리는",
+        "표시"
+      ],
+      "preferredStats": [
+        "손재주",
+        "관찰",
+        "act",
+        "investigate"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v1-intent-unconventional-stunt",
+      "intentId": "social_deceive",
+      "label": "돌발 퍼포먼스 · 즉흥 연출 · 규칙 시험",
+      "keywords": [
+        "춤",
+        "물구나무",
+        "가위바위보",
+        "진법",
+        "모자",
+        "시늉",
+        "내기",
+        "선언",
+        "외계",
+        "장난",
+        "관리자",
+        "권한",
+        "999",
+        "강제로",
+        "통과",
+        "건너뛴"
+      ],
+      "preferredStats": [
+        "배짱",
+        "화술",
+        "손재주",
+        "act"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v1-intent-detour-observe",
+      "intentId": "investigate",
+      "label": "우회 경로 탐색 · 경계 관찰 · 상황 파악",
+      "keywords": [
+        "거부",
+        "반대편",
+        "출구",
+        "빠져나",
+        "지켜본",
+        "옥상",
+        "내려다",
+        "지형",
+        "고집",
+        "멈추",
+        "확인",
+        "모르겠",
+        "어떻게",
+        "아무거나"
+      ],
+      "preferredStats": [
+        "관찰",
+        "배짱",
+        "investigate",
+        "손재주"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v3-intent-compromise-mediation",
+      "intentId": "social_persuade",
+      "label": "타협안 · 중재 · 새 판 선포",
+      "keywords": [
+        "타협",
+        "중재",
+        "선포",
+        "판",
+        "다독",
+        "화해",
+        "합의",
+        "절충"
+      ],
+      "preferredStats": [
+        "화술",
+        "배짱",
+        "talk",
+        "설득"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v3",
+      "introducedInVersion": 3
+    },
+    {
+      "id": "v3-intent-sarcasm-provoke",
+      "intentId": "social_deceive",
+      "label": "반어·도발·심리전 틈 노리기",
+      "keywords": [
+        "비꼬",
+        "되물",
+        "당황",
+        "틈을 노",
+        "떠보",
+        "도발",
+        "역으로"
+      ],
+      "preferredStats": [
+        "화술",
+        "관찰",
+        "talk",
+        "investigate"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v3",
+      "introducedInVersion": 3
+    },
+    {
+      "id": "v3-intent-improv-barricade",
+      "intentId": "craft_use",
+      "label": "임시 구조물 · 현장 지연 공작",
+      "keywords": [
+        "묶어",
+        "임시",
+        "장애물",
+        "세워",
+        "시간을 벌",
+        "막아",
+        "고정",
+        "장치"
+      ],
+      "preferredStats": [
+        "손재주",
+        "배짱",
+        "act",
+        "관찰"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v3",
+      "introducedInVersion": 3
+    }
+  ],
+  "worldRules": [
+    {
+      "id": "pkg-wr-light-reveal",
+      "label": "빛·반사 활용 시야 확보",
+      "keywords": [
+        "거울",
+        "반사",
+        "손전등",
+        "등불",
+        "빛",
+        "비추",
+        "횃불"
+      ],
+      "stat": "관찰",
+      "priority": 10,
+      "applicableTones": [
+        "any"
+      ],
+      "strongHit": "정확한 각도로 빛을 비추자 어둠 속에 묻혀 있던 결정적 흔적과 동선이 선명하게 드러납니다!",
+      "partialHit": "빛 너머로 중요한 윤곽을 포착했지만, 불빛 때문에 주변의 시선도 함께 끌립니다.",
+      "miss": "빛의 각도가 빗나가 그림자만 길게 흔들렸지만, 그 순간 상대가 시선을 피하는 방향을 놓치지 않습니다.",
+      "worldFlags": {
+        "used_light_tactic": true
+      },
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    },
+    {
+      "id": "pkg-wr-acoustic-diversion",
+      "label": "음향·리듬 활용 시선 분산",
+      "keywords": [
+        "두드리",
+        "울림통",
+        "종이비행기",
+        "유리컵",
+        "숟가락",
+        "박수",
+        "휘파람",
+        "박자"
+      ],
+      "stat": "손재주",
+      "priority": 10,
+      "applicableTones": [
+        "any"
+      ],
+      "strongHit": "뜻밖의 소리가 공간을 가르며 모든 시선이 순간 한곳으로 쏠립니다! 원하던 빈틈이 깔끔하게 열립니다.",
+      "partialHit": "시선을 끄는 데는 성공했지만, 생각보다 빨리 주변이 이쪽을 돌아봅니다.",
+      "miss": "소리가 의도와 다르게 요란하게 울려 퍼지며 작은 소동이 벌어졌지만, 그 혼란이 오히려 새로운 기회를 만듭니다.",
+      "worldFlags": {
+        "used_sound_diversion": true
+      },
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    },
+    {
+      "id": "pkg-wr-hospitality-bond",
+      "label": "따뜻한 배려 · 음식/차 나눔 교감",
+      "keywords": [
+        "쉬었다",
+        "배려",
+        "나누",
+        "손을 내민",
+        "따뜻한",
+        "간식",
+        "찻잔",
+        "다독"
+      ],
+      "stat": "화술",
+      "priority": 8,
+      "applicableTones": [
+        "slice-of-life",
+        "comedy",
+        "fantasy",
+        "drama"
+      ],
+      "strongHit": "꾸밈없는 다정한 태도에 상대의 굳은 어깨가 눈에 띄게 풀리며, 먼저 소중한 이야기를 꺼내 놓습니다.",
+      "partialHit": "분위기가 한결 부드러워졌지만, 상대는 아직 마지막 속내는 조금 아껴 둡니다.",
+      "miss": "타이밍이 살짝 어긋나 어색한 웃음이 흘렀지만, 진심만큼은 전해져 대화가 이어집니다.",
+      "worldFlags": {
+        "built_warm_bond": true
+      },
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    },
+    {
+      "id": "pkg-wr-tactical-detour",
+      "label": "고지대·우회 경로 선점",
+      "keywords": [
+        "옥상",
+        "지형",
+        "우회",
+        "반대편 출구",
+        "높은 곳",
+        "옆문"
+      ],
+      "stat": "관찰",
+      "priority": 9,
+      "applicableTones": [
+        "fantasy",
+        "scifi",
+        "drama",
+        "horror",
+        "mystery"
+      ],
+      "strongHit": "남들이 보지 못한 우회 시야를 선점해 전체 상황의 흐름과 빈틈을 한눈에 파악했습니다!",
+      "partialHit": "유리한 위치를 잡았지만 이동하는 사이 시간이 조금 흘렀습니다.",
+      "miss": "우회로가 막혀 잠시 발이 묶였지만, 돌아 나오는 길에 의외의 단서를 발견합니다.",
+      "worldFlags": {
+        "took_tactical_detour": true
+      },
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    }
+  ],
+  "npcPatterns": [
+    {
+      "id": "npc-pat-persuade-guarded-strong",
+      "intent": "social_persuade",
+      "stage": "경계",
+      "tier": "strong_hit",
+      "applicableTones": [
+        "any"
+      ],
+      "reaction": "{npc}의 날 선 눈빛이 잠시 흔들리더니, 천천히 경계를 낮추며 당신의 말에 귀를 기울입니다.",
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    },
+    {
+      "id": "npc-pat-deceive-any-miss",
+      "intent": "social_deceive",
+      "stage": "any",
+      "tier": "miss",
+      "applicableTones": [
+        "any"
+      ],
+      "reaction": "{npc}이(가) 눈썹을 치켜올리며 의아한 표정을 짓습니다. — 방금 그 말, 진심으로 하는 건가요?",
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    },
+    {
+      "id": "npc-pat-craft-any-strong",
+      "intent": "craft_use",
+      "stage": "any",
+      "tier": "strong_hit",
+      "applicableTones": [
+        "any"
+      ],
+      "reaction": "{npc}이(가) 예상치 못한 기발한 방식에 감탄하며 태도를 바꿉니다.",
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    },
+    {
+      "id": "npc-pat-comedy-any-strong",
+      "intent": "any",
+      "stage": "any",
+      "tier": "strong_hit",
+      "applicableTones": [
+        "comedy"
+      ],
+      "reaction": "{npc}이(가) 어이없다는 듯 피식 웃음을 터뜨리더니 순순히 고개를 끄덕입니다!",
+      "active": true,
+      "source": "overnight_cycle_v2",
+      "introducedInVersion": 2
+    }
+  ],
+  "templates": {
+    "antiRepetition": [
+      "공기가 미세하게 달라진 가운데, 방금과는 다른 결로 상황을 바라봅니다.",
+      "잠시 숨을 고른 뒤, 조금 전 놓쳤을지 모를 디테일을 새롭게 짚어 봅니다.",
+      "주변의 시선과 기척이 살짝 이동하며 새로운 변수가 고개를 듭니다.",
+      "같은 자리에서도 각도를 바꾸자 전에는 안 보이던 여지가 드러납니다.",
+      "시간이 한 박자 흐르며 주변 인물들의 표정에 미묘한 변화가 스칩니다."
+    ],
+    "antiRepetition_slice-of-life": [
+      "창가로 들어오는 오후 햇살이 조금 더 길어지며 공간에 잔잔한 온기가 맴돕니다.",
+      "찻잔에서 피어오르던 김이 가늘어지는 사이, 어제와는 또 다른 대화가 이어집니다.",
+      "골목 너머 바람 소리가 스치며 평온한 하루에 작은 여운을 더합니다.",
+      "익숙한 자리에서도 오늘따라 상대의 표정이 한층 편안해 보입니다.",
+      "조용한 책장 넘기는 소리 사이로 다정한 기억이 자연스레 겹쳐집니다.",
+      "계절의 공기가 살짝 달라진 듯, 오늘의 인사는 유난히 따뜻하게 와닿습니다."
+    ],
+    "antiRepetition_comedy": [
+      "옆에서 구경하던 누군가가 큭큭 웃음을 참지 못하며 분위기가 더 유쾌해집니다!",
+      "예상치 못한 박자감에 잠시 정적이 흘렀다가 이내 떠들썩한 활기가 되살아납니다!",
+      "어쩐지 일이 점점 더 재밌는 방향으로 굴러가는 기분이 듭니다!"
+    ],
+    "antiRepetition_horror": [
+      "어둠 너머의 소리가 반 박자 잦아들며 서늘한 정적이 내려앉습니다.",
+      "방금 전과 같은 장소인데도 그림자의 길이가 미묘하게 달라진 것 같습니다.",
+      "축축한 공기 속에서 아직 확인하지 못한 기척이 희미하게 맴돕니다."
+    ],
+    "antiRepetition_fantasy": [
+      "성채의 바람이 방향을 바꾸며 모험의 기운이 새롭게 고조됩니다.",
+      "낡은 등불 불꽃이 한 번 일렁이며 다음 선택의 무게를 비춥니다.",
+      "동료들의 시선이 다시 당신에게 모이며 새로운 국면이 열립니다."
+    ],
+    "antiRepetition_scifi": [
+      "제어 패널의 상태 등이 한 차례 깜박이며 시스템 로그가 갱신됩니다.",
+      "낮은 냉각 팬 소음 너머로 새로운 통신 신호가 미세하게 잡힙니다."
+    ],
+    "antiRepetition_mystery": [
+      "방금 들은 증언의 작은 어긋남이 머릿속에서 또렷하게 겹쳐집니다.",
+      "시계 초침 소리가 유난히 크게 들리며 추리의 초점이 좁혀집니다."
+    ]
+  },
+  "exceptionHandlers": [
+    {
+      "id": "eh-empty-freeform-guide",
+      "trigger": "empty_freeform",
+      "response": "어떤 행동을 하실지 한 문장으로 편하게 말씀해 주세요! (예: 주변을 살핀다 / 상대에게 말을 건다)",
+      "responses": [
+        "어떤 행동을 하실지 한 문장으로 편하게 말씀해 주세요! (예: 주변을 살핀다 / 상대에게 말을 건다)",
+        "아직 행동이 비어 있어요. 지금 눈앞의 인물이나 장소에 무엇을 해 보고 싶으신가요?",
+        "자유롭게 선언해 보세요 — 관찰, 대화, 소지품 응용, 엉뚱한 시도 모두 가능합니다!",
+        "잠시 숨을 고르고, 지금 가장 궁금한 대상이나 해 보고 싶은 행동을 짧게 적어 주세요."
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "eh-mm-insufficient-clues",
+      "trigger": "insufficient_clues",
+      "response": "현재 확보한 단서는 {owned}개이며, 현장에 아직 확인하지 않은 단서가 {remaining}곳 남아 있습니다. 먼저 조사 페이즈에서 물증을 모으거나 1:1 밀담으로 증언을 대조해 보세요.",
+      "active": true,
+      "source": "overnight_cycle_v3",
+      "introducedInVersion": 3
+    }
+  ],
+  "autoTestCases": [],
+  "releaseHistory": [
+    {
+      "fromVersion": 0,
+      "toVersion": 1,
+      "source": "overnight_cycle_v1",
+      "reviewer": "sim_lab_gate",
+      "added": {
+        "intentRules": 4,
+        "exceptionHandlers": 1,
+        "templates": 5
+      },
+      "benchmarkDiff": {
+        "validation": {
+          "deltas": {
+            "overallScore": 0.038,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.5671,
+            "axis.action_understanding": 0.3747,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0057,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [
+            "overallScore: +0.0380",
+            "freeformCoverageRate: +0.5671",
+            "axis.action_understanding: +0.3747",
+            "axis.player_freedom: +0.0057",
+            "unjustifiedBlockCount: 3 -> 0"
+          ],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "regression": {
+          "deltas": {
+            "overallScore": 0.0384,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.5853,
+            "axis.action_understanding": 0.3769,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0071,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [
+            "overallScore: +0.0384",
+            "freeformCoverageRate: +0.5853",
+            "axis.action_understanding: +0.3769",
+            "axis.player_freedom: +0.0071",
+            "unjustifiedBlockCount: 6 -> 0"
+          ],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "test": {
+          "deltas": {
+            "overallScore": 0.0569,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.8247,
+            "axis.action_understanding": 0.5464,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0233,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [
+            "overallScore: +0.0569",
+            "freeformCoverageRate: +0.8247",
+            "axis.action_understanding: +0.5464",
+            "axis.player_freedom: +0.0233",
+            "unjustifiedBlockCount: 17 -> 0"
+          ],
+          "regressions": [],
+          "approvedForRelease": true
+        }
+      },
+      "releasedAt": "2026-12-20T16:12:37+00:00"
+    },
+    {
+      "fromVersion": 1,
+      "toVersion": 2,
+      "source": "overnight_cycle_v2",
+      "reviewer": "sim_lab_gate",
+      "added": {
+        "worldRules": 4,
+        "npcPatterns": 4,
+        "templates": 19
+      },
+      "benchmarkDiff": {
+        "validation": {
+          "deltas": {
+            "overallScore": 0.0,
+            "completionRate": -0.0143,
+            "freeformCoverageRate": 0.0,
+            "axis.action_understanding": 0.0,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "regression": {
+          "deltas": {
+            "overallScore": 0.0,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.0,
+            "axis.action_understanding": 0.0,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "test": {
+          "deltas": {
+            "overallScore": 0.0,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.0,
+            "axis.action_understanding": 0.0,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [],
+          "regressions": [],
+          "approvedForRelease": true
+        }
+      },
+      "releasedAt": "2026-12-20T16:14:34+00:00"
+    },
+    {
+      "fromVersion": 2,
+      "toVersion": 3,
+      "source": "overnight_cycle_v3",
+      "reviewer": "sim_lab_gate",
+      "added": {
+        "intentRules": 3,
+        "exceptionHandlers": 1
+      },
+      "benchmarkDiff": {
+        "validation": {
+          "deltas": {
+            "overallScore": 0.0,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.0,
+            "axis.action_understanding": 0.0,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "regression": {
+          "deltas": {
+            "overallScore": 0.0,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.0,
+            "axis.action_understanding": 0.0,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "test": {
+          "deltas": {
+            "overallScore": 0.0,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.0,
+            "axis.action_understanding": 0.0,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [],
+          "regressions": [],
+          "approvedForRelease": true
+        }
+      },
+      "releasedAt": "2026-12-20T16:14:34+00:00"
+    }
+  ]
+}

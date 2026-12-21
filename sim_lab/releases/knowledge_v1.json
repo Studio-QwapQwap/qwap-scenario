@@ -1,0 +1,271 @@
+{
+  "packageFormat": "qwapqwap-knowledge-v1",
+  "version": 1,
+  "createdAt": "2026-12-20T16:12:36+00:00",
+  "updatedAt": "2026-12-20T16:12:37+00:00",
+  "precedenceRule": "creator_canon > scenario_worldRules > explicit_genre_rules > knowledge_package > default_parser",
+  "intentRules": [
+    {
+      "id": "v1-intent-earnest-dialogue",
+      "intentId": "social_persuade",
+      "label": "진심 어린 대화 · 입장 표명 · 공감 교섭",
+      "keywords": [
+        "신념",
+        "입장",
+        "사연",
+        "눈을 바라",
+        "솔직",
+        "속마음",
+        "진심",
+        "배려",
+        "손을 내민",
+        "함께",
+        "분담",
+        "회유",
+        "조약",
+        "정중",
+        "단호",
+        "쉬었다",
+        "물어",
+        "묻는다",
+        "말 걸"
+      ],
+      "preferredStats": [
+        "화술",
+        "관찰",
+        "talk",
+        "설득"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v1-intent-signal-distract",
+      "intentId": "craft_use",
+      "label": "주변 사물 응용 · 시선 분산 · 신호 연출",
+      "keywords": [
+        "시선",
+        "신호",
+        "암호",
+        "두드리",
+        "날려",
+        "접어",
+        "깃발",
+        "반사",
+        "채워",
+        "흔들",
+        "주의",
+        "꺼내",
+        "울림",
+        "그리는",
+        "표시"
+      ],
+      "preferredStats": [
+        "손재주",
+        "관찰",
+        "act",
+        "investigate"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v1-intent-unconventional-stunt",
+      "intentId": "social_deceive",
+      "label": "돌발 퍼포먼스 · 즉흥 연출 · 규칙 시험",
+      "keywords": [
+        "춤",
+        "물구나무",
+        "가위바위보",
+        "진법",
+        "모자",
+        "시늉",
+        "내기",
+        "선언",
+        "외계",
+        "장난",
+        "관리자",
+        "권한",
+        "999",
+        "강제로",
+        "통과",
+        "건너뛴"
+      ],
+      "preferredStats": [
+        "배짱",
+        "화술",
+        "손재주",
+        "act"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    },
+    {
+      "id": "v1-intent-detour-observe",
+      "intentId": "investigate",
+      "label": "우회 경로 탐색 · 경계 관찰 · 상황 파악",
+      "keywords": [
+        "거부",
+        "반대편",
+        "출구",
+        "빠져나",
+        "지켜본",
+        "옥상",
+        "내려다",
+        "지형",
+        "고집",
+        "멈추",
+        "확인",
+        "모르겠",
+        "어떻게",
+        "아무거나"
+      ],
+      "preferredStats": [
+        "관찰",
+        "배짱",
+        "investigate",
+        "손재주"
+      ],
+      "applicableTones": [
+        "any"
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    }
+  ],
+  "worldRules": [],
+  "npcPatterns": [],
+  "templates": {
+    "antiRepetition": [
+      "공기가 미세하게 달라진 가운데, 방금과는 다른 결로 상황을 바라봅니다.",
+      "잠시 숨을 고른 뒤, 조금 전 놓쳤을지 모를 디테일을 새롭게 짚어 봅니다.",
+      "주변의 시선과 기척이 살짝 이동하며 새로운 변수가 고개를 듭니다.",
+      "같은 자리에서도 각도를 바꾸자 전에는 안 보이던 여지가 드러납니다.",
+      "시간이 한 박자 흐르며 주변 인물들의 표정에 미묘한 변화가 스칩니다."
+    ]
+  },
+  "exceptionHandlers": [
+    {
+      "id": "eh-empty-freeform-guide",
+      "trigger": "empty_freeform",
+      "response": "어떤 행동을 하실지 한 문장으로 편하게 말씀해 주세요! (예: 주변을 살핀다 / 상대에게 말을 건다)",
+      "responses": [
+        "어떤 행동을 하실지 한 문장으로 편하게 말씀해 주세요! (예: 주변을 살핀다 / 상대에게 말을 건다)",
+        "아직 행동이 비어 있어요. 지금 눈앞의 인물이나 장소에 무엇을 해 보고 싶으신가요?",
+        "자유롭게 선언해 보세요 — 관찰, 대화, 소지품 응용, 엉뚱한 시도 모두 가능합니다!",
+        "잠시 숨을 고르고, 지금 가장 궁금한 대상이나 해 보고 싶은 행동을 짧게 적어 주세요."
+      ],
+      "active": true,
+      "source": "overnight_cycle_v1",
+      "introducedInVersion": 1
+    }
+  ],
+  "autoTestCases": [],
+  "releaseHistory": [
+    {
+      "fromVersion": 0,
+      "toVersion": 1,
+      "source": "overnight_cycle_v1",
+      "reviewer": "sim_lab_gate",
+      "added": {
+        "intentRules": 4,
+        "exceptionHandlers": 1,
+        "templates": 5
+      },
+      "benchmarkDiff": {
+        "validation": {
+          "deltas": {
+            "overallScore": 0.038,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.5671,
+            "axis.action_understanding": 0.3747,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0057,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [
+            "overallScore: +0.0380",
+            "freeformCoverageRate: +0.5671",
+            "axis.action_understanding: +0.3747",
+            "axis.player_freedom: +0.0057",
+            "unjustifiedBlockCount: 3 -> 0"
+          ],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "regression": {
+          "deltas": {
+            "overallScore": 0.0384,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.5853,
+            "axis.action_understanding": 0.3769,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0071,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [
+            "overallScore: +0.0384",
+            "freeformCoverageRate: +0.5853",
+            "axis.action_understanding: +0.3769",
+            "axis.player_freedom: +0.0071",
+            "unjustifiedBlockCount: 6 -> 0"
+          ],
+          "regressions": [],
+          "approvedForRelease": true
+        },
+        "test": {
+          "deltas": {
+            "overallScore": 0.0569,
+            "completionRate": 0.0,
+            "freeformCoverageRate": 0.8247,
+            "axis.action_understanding": 0.5464,
+            "axis.world_consistency": 0.0,
+            "axis.character_consistency": 0.0,
+            "axis.roll_fairness": 0.0,
+            "axis.progression_continuity": 0.0,
+            "axis.player_freedom": 0.0233,
+            "axis.information_security": 0.0,
+            "axis.narration_quality": 0.0,
+            "axis.genre_fit": 0.0,
+            "axis.execution_stability": 0.0
+          },
+          "improvements": [
+            "overallScore: +0.0569",
+            "freeformCoverageRate: +0.8247",
+            "axis.action_understanding: +0.5464",
+            "axis.player_freedom: +0.0233",
+            "unjustifiedBlockCount: 17 -> 0"
+          ],
+          "regressions": [],
+          "approvedForRelease": true
+        }
+      },
+      "releasedAt": "2026-12-20T16:12:37+00:00"
+    }
+  ]
+}

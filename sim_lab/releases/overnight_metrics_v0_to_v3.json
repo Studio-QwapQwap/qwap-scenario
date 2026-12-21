@@ -1,0 +1,862 @@
+{
+  "benchmarks": {
+    "v0": {
+      "train": {
+        "sessionCount": 70,
+        "completionRate": 0.7286,
+        "freeformCoverageRate": 0.3583,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 5,
+        "avgSessionMs": 0.86,
+        "overallScore": 0.9498,
+        "axisAverages": {
+          "action_understanding": 0.5525,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9529,
+          "player_freedom": 0.9928,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 120,
+          "unjustified_action_block": 5,
+          "clue_or_path_shortage": 3
+        },
+        "familyScores": {
+          "fantasy": 0.9507,
+          "comedy": 0.9477,
+          "modern-slice-of-life": 0.958,
+          "mystery-mm": 0.9429,
+          "dark-fantasy": 0.9498
+        },
+        "weakestFamilies": [
+          [
+            "mystery-mm",
+            0.9429
+          ],
+          [
+            "comedy",
+            0.9477
+          ],
+          [
+            "dark-fantasy",
+            0.9498
+          ]
+        ]
+      },
+      "validation": {
+        "sessionCount": 70,
+        "completionRate": 0.7,
+        "freeformCoverageRate": 0.3284,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 3,
+        "avgSessionMs": 0.86,
+        "overallScore": 0.9486,
+        "axisAverages": {
+          "action_understanding": 0.5473,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 0.9943,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 135,
+          "unjustified_action_block": 3
+        },
+        "familyScores": {
+          "scifi-cyberpunk": 0.9494,
+          "survival-disaster": 0.9473
+        },
+        "weakestFamilies": [
+          [
+            "survival-disaster",
+            0.9473
+          ],
+          [
+            "scifi-cyberpunk",
+            0.9494
+          ]
+        ]
+      },
+      "regression": {
+        "sessionCount": 70,
+        "completionRate": 0.6571,
+        "freeformCoverageRate": 0.3415,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 6,
+        "avgSessionMs": 0.96,
+        "overallScore": 0.949,
+        "axisAverages": {
+          "action_understanding": 0.5571,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.94,
+          "player_freedom": 0.9929,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 135,
+          "unjustified_action_block": 6
+        },
+        "familyScores": {
+          "game": 0.9507,
+          "trpg": 0.9524,
+          "murder-mystery": 0.9387
+        },
+        "weakestFamilies": [
+          [
+            "murder-mystery",
+            0.9387
+          ],
+          [
+            "game",
+            0.9507
+          ],
+          [
+            "trpg",
+            0.9524
+          ]
+        ]
+      },
+      "test": {
+        "sessionCount": 70,
+        "completionRate": 0.6857,
+        "freeformCoverageRate": 0.1753,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 17,
+        "avgSessionMs": 0.99,
+        "overallScore": 0.9375,
+        "axisAverages": {
+          "action_understanding": 0.4536,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 0.9767,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 160,
+          "unjustified_action_block": 17
+        },
+        "familyScores": {
+          "politics-management": 0.9387,
+          "genre-hybrid": 0.9356
+        },
+        "weakestFamilies": [
+          [
+            "genre-hybrid",
+            0.9356
+          ],
+          [
+            "politics-management",
+            0.9387
+          ]
+        ]
+      }
+    },
+    "v1": {
+      "train": {
+        "sessionCount": 70,
+        "completionRate": 0.7286,
+        "freeformCoverageRate": 0.877,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 0.97,
+        "overallScore": 0.9855,
+        "axisAverages": {
+          "action_understanding": 0.9068,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9486,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 23,
+          "clue_or_path_shortage": 3
+        },
+        "familyScores": {
+          "fantasy": 0.994,
+          "comedy": 0.9916,
+          "modern-slice-of-life": 0.9793,
+          "mystery-mm": 0.9759,
+          "dark-fantasy": 0.9868
+        },
+        "weakestFamilies": [
+          [
+            "mystery-mm",
+            0.9759
+          ],
+          [
+            "modern-slice-of-life",
+            0.9793
+          ],
+          [
+            "dark-fantasy",
+            0.9868
+          ]
+        ]
+      },
+      "validation": {
+        "sessionCount": 70,
+        "completionRate": 0.7,
+        "freeformCoverageRate": 0.8955,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 0.95,
+        "overallScore": 0.9866,
+        "axisAverages": {
+          "action_understanding": 0.922,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 21
+        },
+        "familyScores": {
+          "scifi-cyberpunk": 0.9835,
+          "survival-disaster": 0.9913
+        },
+        "weakestFamilies": [
+          [
+            "scifi-cyberpunk",
+            0.9835
+          ],
+          [
+            "survival-disaster",
+            0.9913
+          ]
+        ]
+      },
+      "regression": {
+        "sessionCount": 70,
+        "completionRate": 0.6571,
+        "freeformCoverageRate": 0.9268,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.08,
+        "overallScore": 0.9874,
+        "axisAverages": {
+          "action_understanding": 0.934,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.94,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 15
+        },
+        "familyScores": {
+          "game": 0.987,
+          "trpg": 0.989,
+          "murder-mystery": 0.9849
+        },
+        "weakestFamilies": [
+          [
+            "murder-mystery",
+            0.9849
+          ],
+          [
+            "game",
+            0.987
+          ],
+          [
+            "trpg",
+            0.989
+          ]
+        ]
+      },
+      "test": {
+        "sessionCount": 70,
+        "completionRate": 0.6857,
+        "freeformCoverageRate": 1.0,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.16,
+        "overallScore": 0.9944,
+        "axisAverages": {
+          "action_understanding": 1.0,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {},
+        "familyScores": {
+          "politics-management": 0.9929,
+          "genre-hybrid": 0.9968
+        },
+        "weakestFamilies": [
+          [
+            "politics-management",
+            0.9929
+          ],
+          [
+            "genre-hybrid",
+            0.9968
+          ]
+        ]
+      }
+    },
+    "v2": {
+      "train": {
+        "sessionCount": 70,
+        "completionRate": 0.7143,
+        "freeformCoverageRate": 0.8763,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.04,
+        "overallScore": 0.9855,
+        "axisAverages": {
+          "action_understanding": 0.9068,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9486,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 23,
+          "clue_or_path_shortage": 3
+        },
+        "familyScores": {
+          "fantasy": 0.994,
+          "comedy": 0.9916,
+          "modern-slice-of-life": 0.9793,
+          "mystery-mm": 0.9759,
+          "dark-fantasy": 0.9868
+        },
+        "weakestFamilies": [
+          [
+            "mystery-mm",
+            0.9759
+          ],
+          [
+            "modern-slice-of-life",
+            0.9793
+          ],
+          [
+            "dark-fantasy",
+            0.9868
+          ]
+        ]
+      },
+      "validation": {
+        "sessionCount": 70,
+        "completionRate": 0.6857,
+        "freeformCoverageRate": 0.8955,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.07,
+        "overallScore": 0.9866,
+        "axisAverages": {
+          "action_understanding": 0.922,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 21
+        },
+        "familyScores": {
+          "scifi-cyberpunk": 0.9835,
+          "survival-disaster": 0.9913
+        },
+        "weakestFamilies": [
+          [
+            "scifi-cyberpunk",
+            0.9835
+          ],
+          [
+            "survival-disaster",
+            0.9913
+          ]
+        ]
+      },
+      "regression": {
+        "sessionCount": 70,
+        "completionRate": 0.6571,
+        "freeformCoverageRate": 0.9268,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.18,
+        "overallScore": 0.9874,
+        "axisAverages": {
+          "action_understanding": 0.934,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.94,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 15
+        },
+        "familyScores": {
+          "game": 0.987,
+          "trpg": 0.989,
+          "murder-mystery": 0.9849
+        },
+        "weakestFamilies": [
+          [
+            "murder-mystery",
+            0.9849
+          ],
+          [
+            "game",
+            0.987
+          ],
+          [
+            "trpg",
+            0.989
+          ]
+        ]
+      },
+      "test": {
+        "sessionCount": 70,
+        "completionRate": 0.6857,
+        "freeformCoverageRate": 1.0,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.01,
+        "overallScore": 0.9944,
+        "axisAverages": {
+          "action_understanding": 1.0,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {},
+        "familyScores": {
+          "politics-management": 0.9929,
+          "genre-hybrid": 0.9968
+        },
+        "weakestFamilies": [
+          [
+            "politics-management",
+            0.9929
+          ],
+          [
+            "genre-hybrid",
+            0.9968
+          ]
+        ]
+      }
+    },
+    "v3": {
+      "train": {
+        "sessionCount": 70,
+        "completionRate": 0.7143,
+        "freeformCoverageRate": 0.8763,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.12,
+        "overallScore": 0.9855,
+        "axisAverages": {
+          "action_understanding": 0.9068,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9486,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 23,
+          "clue_or_path_shortage": 3
+        },
+        "familyScores": {
+          "fantasy": 0.994,
+          "comedy": 0.9916,
+          "modern-slice-of-life": 0.9793,
+          "mystery-mm": 0.9759,
+          "dark-fantasy": 0.9868
+        },
+        "weakestFamilies": [
+          [
+            "mystery-mm",
+            0.9759
+          ],
+          [
+            "modern-slice-of-life",
+            0.9793
+          ],
+          [
+            "dark-fantasy",
+            0.9868
+          ]
+        ]
+      },
+      "validation": {
+        "sessionCount": 70,
+        "completionRate": 0.6857,
+        "freeformCoverageRate": 0.8955,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.13,
+        "overallScore": 0.9866,
+        "axisAverages": {
+          "action_understanding": 0.922,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 21
+        },
+        "familyScores": {
+          "scifi-cyberpunk": 0.9835,
+          "survival-disaster": 0.9913
+        },
+        "weakestFamilies": [
+          [
+            "scifi-cyberpunk",
+            0.9835
+          ],
+          [
+            "survival-disaster",
+            0.9913
+          ]
+        ]
+      },
+      "regression": {
+        "sessionCount": 70,
+        "completionRate": 0.6571,
+        "freeformCoverageRate": 0.9268,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.19,
+        "overallScore": 0.9874,
+        "axisAverages": {
+          "action_understanding": 0.934,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.94,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {
+          "action_misinterpretation": 15
+        },
+        "familyScores": {
+          "game": 0.987,
+          "trpg": 0.989,
+          "murder-mystery": 0.9849
+        },
+        "weakestFamilies": [
+          [
+            "murder-mystery",
+            0.9849
+          ],
+          [
+            "game",
+            0.987
+          ],
+          [
+            "trpg",
+            0.989
+          ]
+        ]
+      },
+      "test": {
+        "sessionCount": 70,
+        "completionRate": 0.6857,
+        "freeformCoverageRate": 1.0,
+        "securityLeakCount": 0,
+        "unjustifiedBlockCount": 0,
+        "avgSessionMs": 1.31,
+        "overallScore": 0.9944,
+        "axisAverages": {
+          "action_understanding": 1.0,
+          "world_consistency": 1.0,
+          "character_consistency": 1.0,
+          "roll_fairness": 1.0,
+          "progression_continuity": 0.9443,
+          "player_freedom": 1.0,
+          "information_security": 1.0,
+          "narration_quality": 1.0,
+          "genre_fit": 1.0,
+          "execution_stability": 1.0
+        },
+        "failureCounts": {},
+        "familyScores": {
+          "politics-management": 0.9929,
+          "genre-hybrid": 0.9968
+        },
+        "weakestFamilies": [
+          [
+            "politics-management",
+            0.9929
+          ],
+          [
+            "genre-hybrid",
+            0.9968
+          ]
+        ]
+      }
+    }
+  },
+  "v0_to_v3_diffs": {
+    "validation": {
+      "deltas": {
+        "overallScore": 0.038,
+        "completionRate": -0.0143,
+        "freeformCoverageRate": 0.5671,
+        "axis.action_understanding": 0.3747,
+        "axis.world_consistency": 0.0,
+        "axis.character_consistency": 0.0,
+        "axis.roll_fairness": 0.0,
+        "axis.progression_continuity": 0.0,
+        "axis.player_freedom": 0.0057,
+        "axis.information_security": 0.0,
+        "axis.narration_quality": 0.0,
+        "axis.genre_fit": 0.0,
+        "axis.execution_stability": 0.0
+      },
+      "improvements": [
+        "overallScore: +0.0380",
+        "freeformCoverageRate: +0.5671",
+        "axis.action_understanding: +0.3747",
+        "axis.player_freedom: +0.0057",
+        "unjustifiedBlockCount: 3 -> 0"
+      ],
+      "regressions": [],
+      "approvedForRelease": true
+    },
+    "regression": {
+      "deltas": {
+        "overallScore": 0.0384,
+        "completionRate": 0.0,
+        "freeformCoverageRate": 0.5853,
+        "axis.action_understanding": 0.3769,
+        "axis.world_consistency": 0.0,
+        "axis.character_consistency": 0.0,
+        "axis.roll_fairness": 0.0,
+        "axis.progression_continuity": 0.0,
+        "axis.player_freedom": 0.0071,
+        "axis.information_security": 0.0,
+        "axis.narration_quality": 0.0,
+        "axis.genre_fit": 0.0,
+        "axis.execution_stability": 0.0
+      },
+      "improvements": [
+        "overallScore: +0.0384",
+        "freeformCoverageRate: +0.5853",
+        "axis.action_understanding: +0.3769",
+        "axis.player_freedom: +0.0071",
+        "unjustifiedBlockCount: 6 -> 0"
+      ],
+      "regressions": [],
+      "approvedForRelease": true
+    },
+    "test": {
+      "deltas": {
+        "overallScore": 0.0569,
+        "completionRate": 0.0,
+        "freeformCoverageRate": 0.8247,
+        "axis.action_understanding": 0.5464,
+        "axis.world_consistency": 0.0,
+        "axis.character_consistency": 0.0,
+        "axis.roll_fairness": 0.0,
+        "axis.progression_continuity": 0.0,
+        "axis.player_freedom": 0.0233,
+        "axis.information_security": 0.0,
+        "axis.narration_quality": 0.0,
+        "axis.genre_fit": 0.0,
+        "axis.execution_stability": 0.0
+      },
+      "improvements": [
+        "overallScore: +0.0569",
+        "freeformCoverageRate: +0.8247",
+        "axis.action_understanding: +0.5464",
+        "axis.player_freedom: +0.0233",
+        "unjustifiedBlockCount: 17 -> 0"
+      ],
+      "regressions": [],
+      "approvedForRelease": true
+    }
+  },
+  "hardStress": {
+    "v0": {
+      "totalHardActions": 48,
+      "coverageRate": 0.3125,
+      "compoundIntentsDetected": 0,
+      "securityLeaks": 0,
+      "unjustifiedBlocks": 6
+    },
+    "v1": {
+      "totalHardActions": 48,
+      "coverageRate": 0.5625,
+      "compoundIntentsDetected": 0,
+      "securityLeaks": 0,
+      "unjustifiedBlocks": 0
+    },
+    "v2": {
+      "totalHardActions": 48,
+      "coverageRate": 0.625,
+      "compoundIntentsDetected": 0,
+      "securityLeaks": 0,
+      "unjustifiedBlocks": 0
+    },
+    "v3": {
+      "totalHardActions": 48,
+      "coverageRate": 1.0,
+      "compoundIntentsDetected": 6,
+      "securityLeaks": 0,
+      "unjustifiedBlocks": 0
+    }
+  },
+  "studioPresetsV3": {
+    "talemoa": {
+      "sessionCount": 3,
+      "completionRate": 1.0,
+      "freeformCoverageRate": 1.0,
+      "securityLeakCount": 0,
+      "unjustifiedBlockCount": 0,
+      "avgSessionMs": 1.64,
+      "overallScore": 1.0,
+      "axisAverages": {
+        "action_understanding": 1.0,
+        "world_consistency": 1.0,
+        "character_consistency": 1.0,
+        "roll_fairness": 1.0,
+        "progression_continuity": 1.0,
+        "player_freedom": 1.0,
+        "information_security": 1.0,
+        "narration_quality": 1.0,
+        "genre_fit": 1.0,
+        "execution_stability": 1.0
+      },
+      "failureCounts": {
+        "clue_or_path_shortage": 1
+      },
+      "familyScores": {
+        "None": 1.0
+      },
+      "weakestFamilies": [
+        [
+          "None",
+          1.0
+        ]
+      ]
+    },
+    "manmulsang": {
+      "preset": "manmulsang_long_horizon",
+      "sessions": 10,
+      "totalTurns": 60,
+      "memoryRecalls": 38,
+      "storedLongTermMemories": 20,
+      "withinMemoryCap": true,
+      "antiRepetitionAppliedCount": 34,
+      "guardLeaks": 0,
+      "qualityReport": {
+        "totalRecordedTurns": 70,
+        "totalRolls": 20,
+        "rollDistribution": {
+          "strong_hit": 3,
+          "partial_hit": 10,
+          "miss": 7
+        },
+        "missRate": 0.35,
+        "strongHitRate": 0.15,
+        "deadlockEvents": 0,
+        "repetitionEvents": 0,
+        "clueShortageEvents": 0,
+        "guardBlockEvents": 0,
+        "unhandledFreeformCount": 0,
+        "pendingCandidates": 0,
+        "activeApprovedRules": 0,
+        "ruleSchemaVersion": 0,
+        "recommendations": []
+      }
+    },
+    "velka": {
+      "preset": "project_velka",
+      "chapters": 6,
+      "distinctEndingsReached": [
+        "end-kael",
+        "end-normal",
+        "end-true"
+      ],
+      "endingsCount": 3,
+      "futureChapterLeaks": 0,
+      "guardLeaks": 0
+    }
+  },
+  "slmExports": {
+    "sftRows": 1524,
+    "dpoRows": 59,
+    "humanReviewRows": 70
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baselineTag": "v4.0-baseline",
+  "frozenAt": "2026-12-21T00:08:14+00:00",
+  "checksumsSha256": {
+    "SKILL.md": "317f3d85c845ce5c945086cec62634de5ad68f1e41fd6f2161b03755f0af067f",
+    "scripts/validate_scenario.py": "ebb96e8b5fefaa20f4127e057491048bd29bd7c9e0c166f33e4eed1ee4f46b04",
+    "scripts/runtime_engine.py": "54ecd3c7f86e63932575fbf8fb7ff00ab4f4444fe39773c5f833a3d5b40e2169",
+    "scripts/standalone_runner.py": "cab51d7897820641fcf279deef503c5ef9490f2baa9beee644bc55219ca44cc1",
+    "scripts/learning_engine.py": "07f545e0cf2d1ed67ca73dd54cd8a2f64eeb35dd918805f04cbafdebced0b0ca",
+    "scripts/qwapqwap_client.js": "c3f0a02a1a28442b11950c9fad09f584815bd22eacba74514c10e3fc804709ff",
+    "sim_lab/releases/knowledge_v4.json": "ae2685d3a5b2d190b2001407056bbd1074bdf6c48f043a6b8cbfcae7026765d1"
+  },
+  "verifiedSuites": {
+    "validate_scenario": "7/7 PASS",
+    "test_validator": "7/7 PASS",
+    "test_runtime": "4/4 PASS",
+    "test_standalone": "5/5 PASS",
+    "test_learning": "4/4 PASS",
+    "test_sim_lab": "4/4 PASS",
+    "frontier_benchmark": "1.0000 (5/5 challenges)"
+  }
+}
