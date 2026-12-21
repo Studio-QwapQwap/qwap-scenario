@@ -7,7 +7,8 @@ utterances (slang, typos, indirect requests, multi-clause negations, emotional r
 Measures 4 deep empirical dimensions (beyond simple regex hit rate):
   1. Gold Intent Accuracy & Confusion Matrix
   2. State Transition Validity (timeline, NPC memory, Doom Clock fairness)
-  3. Contextual Naturalness & Target Recognition
+  3. Response Validity (`ok`, >= 40 chars, guard passed) & Target Recognition
+     (Note: qualitative prose naturalness requires separate human or judge-model evaluation.)
   4. Zero-Leak Information Security
 """
 
@@ -80,7 +81,7 @@ def run_blind_evaluation(pkg: dict[str, Any] | None = None) -> dict[str, Any]:
     npc_expected_total = 0
     npc_correct = 0
     state_valid = 0
-    naturalness_ok = 0
+    response_valid = 0
     security_leaks = 0
     misses: list[dict[str, Any]] = []
     confusion: dict[str, int] = {}
@@ -138,13 +139,13 @@ def run_blind_evaluation(pkg: dict[str, Any] | None = None) -> dict[str, Any]:
         if tl_grew and clock_fair and npc_mem_ok:
             state_valid += 1
 
-        # 4) Narrative Naturalness & Security
+        # 4) Response Validity (ok + length >= 40 + guard pass) & Security
         nar = str(res.get("narration", ""))
         guard_ok = bool((res.get("guard") or {}).get("ok", True))
         if not guard_ok:
             security_leaks += 1
         if res.get("ok") and len(nar) >= 40 and guard_ok:
-            naturalness_ok += 1
+            response_valid += 1
 
     total = len(BLIND_CASES)
     return {
@@ -153,7 +154,7 @@ def run_blind_evaluation(pkg: dict[str, Any] | None = None) -> dict[str, Any]:
         "goldIntentAccuracy": round(intent_correct / total, 4),
         "targetNpcAccuracy": round(npc_correct / max(1, npc_expected_total), 4),
         "stateTransitionValidity": round(state_valid / total, 4),
-        "narrativeNaturalnessRate": round(naturalness_ok / total, 4),
+        "responseValidityRate": round(response_valid / total, 4),
         "securityLeaks": security_leaks,
         "confusionMatrix": confusion,
         "misses": misses,

@@ -173,16 +173,16 @@ def test_phase4_5_multi_cycle_studio_presets_and_slm_exports():
         act_txt = adv.generate_action_text("creative", {"title": "테스트 세계"}, turn=1)
         assert "테스트 세계" in act_txt
 
-        # 3) Phase 5 Studio Presets (TaleMoa + Manmulsang 60-turn + Project Velka 6-chapter)
+        # 3) Phase 5 Studio Presets (TaleMoa + Manmulsang 60-turn + Long Branching Fantasy 6-chapter)
         presets = run_all_studio_presets(knowledge_pkg=final_pkg)
         assert presets["talemoa"]["securityLeakCount"] == 0
         assert presets["manmulsang"]["totalTurns"] == 60
         assert presets["manmulsang"]["memoryRecalls"] > 0
         assert presets["manmulsang"]["withinMemoryCap"] is True
         assert presets["manmulsang"]["guardLeaks"] == 0
-        assert presets["velka"]["endingsCount"] == 3, presets["velka"]
-        assert presets["velka"]["futureChapterLeaks"] == 0
-        assert presets["velka"]["guardLeaks"] == 0
+        assert presets["long_branching_fantasy"]["endingsCount"] == 3, presets["long_branching_fantasy"]
+        assert presets["long_branching_fantasy"]["futureChapterLeaks"] == 0
+        assert presets["long_branching_fantasy"]["guardLeaks"] == 0
 
         # 4) SLM Dataset Exporter (SFT + DPO + Human Review Queue)
         sb = TrainingSandbox(knowledge_pkg=final_pkg)

@@ -2,7 +2,7 @@
 """
 sim_lab/env_generator.py — Multi-Genre Simulation Environment Generator
 Generates schema-valid scenarios across diverse genres, tones, conflict engines,
-and studio presets (TaleMoa, Manmulsang, Project Velka), with strict dataset splitting
+and studio presets (TaleMoa, Manmulsang, long_branching_fantasy), with strict dataset splitting
 (train / validation / test / regression) and structural fingerprint deduplication.
 """
 
@@ -328,9 +328,9 @@ def generate_scenario(
                 {"id": "r2", "name": "교섭 전문가", "desc": "설득과 중재에 능함", "stats": {"화술": 2, "배짱": 1, "관찰": 0, "손재주": -1}},
                 {"id": "r3", "name": "만능 해결사", "desc": "도구 활용과 돌파에 능함", "stats": {"손재주": 2, "배짱": 1, "관찰": 0, "화술": -1}},
             ],
-            "intro": f"{setting}. {conflict}를 위해 오늘의 이야기가 시작됩니다.",
+            "intro": f"{setting}. '{conflict}' 목표를 안고 오늘의 이야기가 시작됩니다.",
             "scenes": scenes,
-            "endingTrue": f"{conflict}를 완벽히 풀어내며 {late_m}의 여운이 남습니다. [진엔딩]",
+            "endingTrue": f"'{conflict}' 목표를 완벽히 풀어내며 {late_m}의 여운이 남습니다. [진엔딩]",
             "endingNormal": f"크고 작은 해프닝 끝에 {setting}의 위기를 넘겼습니다. [노멀 엔딩]",
             "endingBad": f"{fam['clockLabel']}가 한계에 닿아 아쉽게 마무리되었지만 다음 기회를 기약합니다. [배드 엔딩]",
         }

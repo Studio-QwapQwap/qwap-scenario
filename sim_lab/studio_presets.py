@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 sim_lab/studio_presets.py — Phase 5 Studio Project Presets & Long-Horizon Benchmarks
-Validates the QwapQwap engine + released KnowledgePackage against real Studio QwapQwap targets:
+Validates the QwapQwap engine + released KnowledgePackage against multi-genre benchmark targets:
   1) TaleMoa (`run_talemoa_benchmark`): multiplayer TRPG & Murder Mystery firewall + completion
   2) Manmulsang (`run_manmulsang_long_horizon`): 50+ turn multi-session NPC memory & anti-repetition
-  3) Project Velka (`run_velka_branching_benchmark`): 6-chapter branching RPG with multi-ending coverage
+  3) Long Branching Fantasy (`run_long_branching_fantasy_benchmark`): 6-chapter branching RPG with multi-ending coverage
 """
 
 from __future__ import annotations
@@ -29,12 +29,12 @@ from validate_scenario import validate_scenario
 from virtual_players import VirtualPlayer
 
 
-def build_velka_long_scenario() -> dict[str, Any]:
-    """Generate a 6-chapter branching narrative RPG benchmark modeled on Project Velka."""
+def build_long_branching_fantasy_scenario() -> dict[str, Any]:
+    """Generate a 6-chapter branching fantasy narrative RPG benchmark scenario."""
     sc: dict[str, Any] = {
         "schemaVersion": "1.0",
-        "id": "preset-velka-01",
-        "title": "Project Velka · 회색 성채의 여섯 밤",
+        "id": "preset-long-fantasy-01",
+        "title": "회색 성채의 여섯 밤 · 6장 분기형 판타지 벤치마크",
         "genreModule": "game",
         "tone": "fantasy",
         "theme": "부서진 왕국의 잔해 위에서 누구의 손을 잡고 내일을 선택할 것인가",
@@ -45,10 +45,10 @@ def build_velka_long_scenario() -> dict[str, Any]:
             "earlyMeaning": "오래전 무너진 왕국의 적막한 잔해",
             "lateMeaning": "여섯 밤의 선택과 연대로 다시 타오르는 새로운 시대의 불빛",
         },
-        "publicSummary": "안개 낀 변경 성채 '벨카'에서 여섯 밤 동안 동맹을 모으고 고대 봉화대의 진실을 밝혀내는 6장 장편 분기형 RPG 벤치마크 시나리오입니다.",
+        "publicSummary": "안개 낀 변경 성채에서 여섯 밤 동안 동맹을 모으고 고대 봉화대의 진실을 밝혀내는 6장 장편 분기형 판타지 RPG 벤치마크 시나리오입니다.",
         "forbiddenSpoilerTerms": ["봉화대 심장석은 왕녀의 기억"],
         "canon": [
-            {"fact": "벨카 성채는 여섯 밤 동안 안개에 갇히며 각 구역이 순차적으로 열린다.", "visibility": "player_public"},
+            {"fact": "회색 성채는 여섯 밤 동안 안개에 갇히며 각 구역이 순차적으로 열린다.", "visibility": "player_public"},
             {"fact": "고대 봉화대는 세 가문의 인장과 신뢰가 모여야만 다시 점화된다.", "visibility": "gm_only"},
         ],
         "timeline": [
@@ -96,7 +96,7 @@ def build_velka_long_scenario() -> dict[str, Any]:
             "coherencePassed": True,
             "craftPassed": True,
             "genreFitPassed": True,
-            "notes": "Project Velka 6장 장편 분기 벤치마크 검증 통과",
+            "notes": "6장 장편 분기형 판타지 벤치마크 검증 통과",
         },
         "gameRuntime": {
             "chapters": [
@@ -115,7 +115,7 @@ def build_velka_long_scenario() -> dict[str, Any]:
         },
         "worldRules": [
             {
-                "id": "rule-velka-flint",
+                "id": "rule-fantasy-flint",
                 "label": "부싯돌·불꽃 점화 반응",
                 "keywords": ["부싯돌", "불꽃", "봉화", "횃불", "점화"],
                 "stat": "손재주",
@@ -128,7 +128,7 @@ def build_velka_long_scenario() -> dict[str, Any]:
     }
     errs, _ = validate_scenario(sc)
     if errs:
-        raise RuntimeError(f"Velka preset invalid: {errs}")
+        raise RuntimeError(f"Long branching fantasy preset invalid: {errs}")
     return sc
 
 
@@ -221,9 +221,9 @@ def run_manmulsang_long_horizon(
     }
 
 
-def run_velka_branching_benchmark(knowledge_pkg: dict[str, Any] | None = None) -> dict[str, Any]:
+def run_long_branching_fantasy_benchmark(knowledge_pkg: dict[str, Any] | None = None) -> dict[str, Any]:
     """Verify 6-chapter sequential gating (no future chapter leaks) and multi-ending reachability."""
-    sc = build_velka_long_scenario()
+    sc = build_long_branching_fantasy_scenario()
     endings_reached: dict[str, int] = {}
     future_chapter_leaks = 0
     guard_leaks = 0
@@ -267,7 +267,7 @@ def run_velka_branching_benchmark(knowledge_pkg: dict[str, Any] | None = None) -
     endings_reached[eid3] = endings_reached.get(eid3, 0) + 1
 
     return {
-        "preset": "project_velka",
+        "preset": "long_branching_fantasy",
         "chapters": 6,
         "distinctEndingsReached": sorted(endings_reached.keys()),
         "endingsCount": len(endings_reached),
@@ -279,11 +279,11 @@ def run_velka_branching_benchmark(knowledge_pkg: dict[str, Any] | None = None) -
 def run_all_studio_presets(knowledge_pkg: dict[str, Any] | None = None) -> dict[str, Any]:
     tm = run_talemoa_benchmark(knowledge_pkg)
     ms = run_manmulsang_long_horizon(knowledge_pkg)
-    vk = run_velka_branching_benchmark(knowledge_pkg)
+    lf = run_long_branching_fantasy_benchmark(knowledge_pkg)
     return {
         "talemoa": tm["summary"],
         "manmulsang": ms,
-        "velka": vk,
+        "long_branching_fantasy": lf,
     }
 
 

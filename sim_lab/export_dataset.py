@@ -3,6 +3,8 @@
 sim_lab/export_dataset.py — Phase 5 Small-Model (SLM) & Human Review Dataset Exporter
 Exports deduplicated, spoiler-scrubbed JSONL datasets from simulation traces:
   1) SFT JSONL (`sft_intent_and_response.jsonl`): supervised intent classification & response generation
+     (Note: exported `targetResponse` entries are deterministic engine template outputs for structural
+      bootstrapping — NOT human-authored prose.)
   2) DPO JSONL (`dpo_preferences.jsonl`): (prompt, chosen, rejected) preference pairs
   3) Human Review Queue (`human_review_queue.jsonl`): borderline/high-disagreement traces for human QA
 """
@@ -26,7 +28,7 @@ from evaluator import evaluate_trace
 
 def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
         for row in rows:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     return len(rows)
