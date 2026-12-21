@@ -117,6 +117,7 @@ class VirtualPlayer:
         self.archetype = archetype if archetype in ALL_ARCHETYPES else "normal"
         self.weights = weights or {self.archetype: 1.0}
         self.shift_after_misses = shift_after_misses
+        self.seed = seed
         self.rng = random.Random(seed)
         self.use_test_vocab = use_test_vocab
         self.viewer = viewer

@@ -770,7 +770,7 @@ class StandaloneRunner:
 
         dice_res = act.get("diceRoll")
         if not isinstance(dice_res, dict) or "total" not in dice_res:
-            dice_res = roll_dice(formula, seed=act.get("seed"))
+            dice_res = self.rt.roll_dice(formula, seed=act.get("seed"))
         total = int(dice_res["total"])
         tier = "strong_hit" if total >= 10 else ("partial_hit" if total >= 7 else "miss")
 
@@ -1013,8 +1013,8 @@ class StandaloneRunner:
         if act_type == "chargen":
             pid = self._resolve_player_id(act, viewer)
             seed = act.get("seed")
-            r1 = roll_dice("1d6", seed=seed)
-            r2 = roll_dice("1d6", seed=(seed + 1) if isinstance(seed, int) else None)
+            r1 = self.rt.roll_dice("1d6", seed=seed)
+            r2 = self.rt.roll_dice("1d6", seed=(seed + 1) if isinstance(seed, int) else None)
             chosen_role = roles[(r1["total"] - 1) % len(roles)] if roles else {
                 "id": "adventurer",
                 "name": "현장 모험가",
@@ -1204,7 +1204,7 @@ class StandaloneRunner:
 
             dice_res = act.get("diceRoll")
             if not isinstance(dice_res, dict) or "total" not in dice_res:
-                dice_res = roll_dice(req_roll["formula"], seed=act.get("seed"))
+                dice_res = self.rt.roll_dice(req_roll["formula"], seed=act.get("seed"))
             total = int(dice_res["total"])
             tier = "strong_hit" if total >= 10 else ("partial_hit" if total >= 7 else "miss")
 

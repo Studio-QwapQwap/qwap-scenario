@@ -34,7 +34,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from learning_engine import contains_sensitive_or_meta
-from runtime_engine import MAX_HTTP_BODY_BYTES, ScenarioRuntime, roll_dice
+from runtime_engine import MAX_HTTP_BODY_BYTES, ScenarioRuntime
 from standalone_runner import StandaloneRunner
 
 
@@ -550,7 +550,7 @@ def create_room_http_server(
                         return
                     if action == "roll":
                         roll_seed = body.get("seed") if seat["viewer"] == "gm_only" else None
-                        res = roll_dice(str(body.get("formula", "2d6")), seed=roll_seed)
+                        res = room.runtime.roll_dice(str(body.get("formula", "2d6")), seed=roll_seed)
                         self._send_json(res)
                         return
                     if action == "feedback":

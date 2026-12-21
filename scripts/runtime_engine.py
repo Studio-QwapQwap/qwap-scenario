@@ -17,10 +17,12 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import random
 import re
+import secrets
 import sys
 import tempfile
 import threading
@@ -75,6 +77,12 @@ def _is_valid_visibility(vis: str) -> bool:
     if vis in VALID_VISIBILITY:
         return True
     return isinstance(vis, str) and vis.startswith("character:") and len(vis) > len("character:")
+
+
+def _derive_session_seed(rng_seed: str | int, counter: int) -> int:
+    """Deterministically derive an integer RNG seed from (rngSeed, rngCounter)."""
+    digest = hashlib.sha256(f"{rng_seed}:{counter}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big")
 
 
 def roll_dice(formula: str, seed: int | None = None) -> dict[str, Any]:
@@ -184,12 +192,23 @@ def _eval_flag_condition(expr: str, flags: dict[str, Any]) -> bool:
 class ScenarioRuntime:
     """Thread-safe deterministic live narrative engine backed by an immutable scenario JSON + mutable SessionState."""
 
-    def __init__(self, scenario: dict[str, Any], state: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        scenario: dict[str, Any],
+        state: dict[str, Any] | None = None,
+        *,
+        rng_seed: str | int | None = None,
+    ) -> None:
         if not isinstance(scenario, dict):
             raise ValueError("Scenario data must be a JSON object (dict).")
         self._lock = threading.RLock()
         self.scenario: dict[str, Any] = copy.deepcopy(scenario)
-        self.state: dict[str, Any] = copy.deepcopy(state) if state is not None else self._init_state()
+        if state is not None:
+            self.state: dict[str, Any] = copy.deepcopy(state)
+            self.state.setdefault("rngSeed", str(rng_seed) if rng_seed is not None else secrets.token_hex(16))
+            self.state.setdefault("rngCounter", 0)
+        else:
+            self.state = self._init_state(rng_seed=rng_seed)
 
     @classmethod
     def from_file(cls, scenario_path: str | Path, state_path: str | Path | None = None) -> "ScenarioRuntime":
@@ -199,7 +218,7 @@ class ScenarioRuntime:
             st_data = json.loads(Path(state_path).read_text(encoding="utf-8-sig"))
         return cls(sc_data, st_data)
 
-    def _init_state(self) -> dict[str, Any]:
+    def _init_state(self, *, rng_seed: str | int | None = None) -> dict[str, Any]:
         genre = self.scenario.get("genreModule", "game")
         rt_cfg = self.scenario.get("runtimeConfig") if isinstance(self.scenario.get("runtimeConfig"), dict) else {}
         grt = self.scenario.get("gameRuntime") if isinstance(self.scenario.get("gameRuntime"), dict) else {}
@@ -226,6 +245,8 @@ class ScenarioRuntime:
             "pinnedRuleVersion": None,
             "scenarioId": self.scenario.get("id", "unknown"),
             "genreModule": genre,
+            "rngSeed": str(rng_seed) if rng_seed is not None else secrets.token_hex(16),
+            "rngCounter": 0,
             "turnCount": 0,
             "worldFlags": {},
             "currentChapter": first_chapter,
@@ -257,6 +278,20 @@ class ScenarioRuntime:
         with self._lock:
             if self.state.get("pinnedRuleVersion") is None and version is not None:
                 self.state["pinnedRuleVersion"] = int(version)
+
+    def roll_dice(self, formula: str, seed: int | None = None) -> dict[str, Any]:
+        """Session-aware dice roller: derives reproducible seeds from (rngSeed, rngCounter) when seed is omitted."""
+        with self._lock:
+            if seed is not None:
+                return roll_dice(formula, seed=seed)
+            rng_seed = self.state.get("rngSeed")
+            if rng_seed is None:
+                rng_seed = secrets.token_hex(16)
+                self.state["rngSeed"] = rng_seed
+            counter = int(self.state.get("rngCounter", 0))
+            derived = _derive_session_seed(rng_seed, counter)
+            self.state["rngCounter"] = counter + 1
+            return roll_dice(formula, seed=derived)
 
     def reset(self) -> dict[str, Any]:
         with self._lock:
@@ -1107,7 +1142,9 @@ def create_http_server(
                         runtime.save_state(state_path)
                     self._send_json(res)
                 elif parsed.path == "/roll":
-                    res = roll_dice(body.get("formula", "2d6"), seed=body.get("seed"))
+                    res = runtime.roll_dice(body.get("formula", "2d6"), seed=body.get("seed"))
+                    if state_path is not None:
+                        runtime.save_state(state_path)
                     self._send_json(res)
                 elif parsed.path == "/step":
                     from standalone_runner import StandaloneRunner

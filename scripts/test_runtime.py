@@ -302,9 +302,47 @@ def test_http_bridge_error_handling_and_concurrency_stress():
             server.server_close()
 
 
+def test_session_rng_seed_replay_and_visibility():
+    from standalone_runner import StandaloneRunner
+
+    sc = json.loads((EXAMPLES / "trpg_submerged4.json").read_text(encoding="utf-8-sig"))
+    action_log = [
+        {"type": "start"},
+        {"type": "chargen", "playerId": "p1", "playerName": "민수"},
+        {"type": "chargen", "playerId": "p2", "playerName": "지연"},
+        {"type": "freeform", "playerId": "p1", "text": "트럭 뒤편의 잠긴 문틈을 조심스레 살펴본다"},
+        {"type": "freeform", "playerId": "p2", "text": "서연에게 다가가 침착하게 말을 건다"},
+    ]
+
+    rt1 = ScenarioRuntime(sc, rng_seed="replay-seed-2026")
+    rt2 = ScenarioRuntime(sc, rng_seed="replay-seed-2026")
+    r1 = StandaloneRunner(rt1)
+    r2 = StandaloneRunner(rt2)
+
+    out1 = [r1.step(act) for act in action_log]
+    out2 = [r2.step(act) for act in action_log]
+    roll1 = rt1.roll_dice("2d6+1")
+    roll2 = rt2.roll_dice("2d6+1")
+
+    assert rt1.state == rt2.state, "Replaying identical actions with identical rngSeed must produce identical state"
+    assert [o.get("diceRoll") for o in out1] == [o.get("diceRoll") for o in out2]
+    assert [o.get("narration") for o in out1] == [o.get("narration") for o in out2]
+    assert roll1 == roll2
+    assert rt1.state["rngCounter"] >= 7
+
+    # GM view exposes rngSeed & rngCounter; player_public view MUST NOT expose them!
+    gm_view = rt1.get_view("gm_only")
+    assert gm_view["state"]["rngSeed"] == "replay-seed-2026"
+    assert gm_view["state"]["rngCounter"] == rt1.state["rngCounter"]
+
+    pub_dump = json.dumps(rt1.get_view("player_public"), ensure_ascii=False)
+    assert "rngSeed" not in pub_dump and "replay-seed-2026" not in pub_dump and "rngCounter" not in pub_dump
+
+
 if __name__ == "__main__":
     test_game_firewall_chapters_memory_and_endings()
     test_trpg_six_step_loop_gm_tables_and_dice()
     test_mm_firewall_culprit_self_awareness_and_tie_vote()
     test_http_bridge_error_handling_and_concurrency_stress()
-    print("ALL LIVE RUNTIME QA & STRESS TESTS PASSED (4/4)")
+    test_session_rng_seed_replay_and_visibility()
+    print("ALL LIVE RUNTIME QA & STRESS TESTS PASSED (5/5)")

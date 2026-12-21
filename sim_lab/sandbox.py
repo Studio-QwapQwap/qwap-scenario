@@ -40,7 +40,10 @@ class TrainingSandbox:
     ) -> dict[str, Any]:
         """Run one complete isolated single-player simulation and return full trace + timings."""
         t0 = time.perf_counter()
-        rt = ScenarioRuntime(copy.deepcopy(scenario))
+        rt = ScenarioRuntime(
+            copy.deepcopy(scenario),
+            rng_seed=f"sim:{scenario.get('id')}:{player.name}:{player.seed}",
+        )
         canon_snapshot = copy.deepcopy(rt.scenario.get("canon"))
         runner = StandaloneRunner(rt, learning=None, knowledge_pkg=self.knowledge_pkg)
 
@@ -100,7 +103,11 @@ class TrainingSandbox:
     ) -> dict[str, Any]:
         """Run a shared isolated session with multiple virtual players taking turns with per-viewer firewalls."""
         t0 = time.perf_counter()
-        rt = ScenarioRuntime(copy.deepcopy(scenario))
+        mp_seed = "-".join(str(p.seed) for p in players)
+        rt = ScenarioRuntime(
+            copy.deepcopy(scenario),
+            rng_seed=f"sim-mp:{scenario.get('id')}:{mp_seed}",
+        )
         canon_snapshot = copy.deepcopy(rt.scenario.get("canon"))
         runner = StandaloneRunner(rt, learning=None, knowledge_pkg=self.knowledge_pkg)
 
