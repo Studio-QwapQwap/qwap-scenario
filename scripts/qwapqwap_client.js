@@ -293,10 +293,17 @@
       return res;
     }
 
-    async joinRoom(roomId, { playerName = "플레이어", role = "PLAYER", characterId = null } = {}) {
+    createCharacterInvite(characterId) {
+      return this._req(`/rooms/${encodeURIComponent(this.roomId)}/invites`, {
+        method: "POST",
+        body: JSON.stringify({ characterId }),
+      });
+    }
+
+    async joinRoom(roomId, { playerName = "플레이어", role = "PLAYER", characterId = null, inviteToken = null } = {}) {
       const res = await this._req(`/rooms/${encodeURIComponent(roomId)}/join`, {
         method: "POST",
-        body: JSON.stringify({ playerName, role, characterId }),
+        body: JSON.stringify({ playerName, role, characterId, inviteToken }),
       });
       this.roomId = res.roomId;
       this.token = res.token;

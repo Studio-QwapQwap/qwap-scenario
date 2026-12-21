@@ -18,9 +18,11 @@ import argparse
 import copy
 import json
 import queue
+import re
 import secrets
 import sys
 import threading
+import time
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -36,6 +38,13 @@ if str(SCRIPTS_DIR) not in sys.path:
 from learning_engine import contains_sensitive_or_meta
 from runtime_engine import MAX_HTTP_BODY_BYTES, ScenarioRuntime
 from standalone_runner import StandaloneRunner
+from validate_scenario import validate_scenario
+
+_LOG_SECRET_QS_RE = re.compile(r"([?&](?:token|inviteToken|key)=)[^&\s\"']+", re.IGNORECASE)
+
+
+def _redact_log_secrets(text: str) -> str:
+    return _LOG_SECRET_QS_RE.sub(r"\1[REDACTED]", text)
 
 
 def _utc_now() -> str:
@@ -57,6 +66,7 @@ class MultiplayerRoom:
         self.room_id = room_id
         self.room_name = room_name or f"{scenario.get('title', '세션')} ({room_id})"
         self.created_at = _utc_now()
+        self.last_activity = time.monotonic()
         self.lock = threading.RLock()
         self.runtime = ScenarioRuntime(scenario)
         self.knowledge_pkg = copy.deepcopy(knowledge_pkg) if isinstance(knowledge_pkg, dict) else None
@@ -67,6 +77,8 @@ class MultiplayerRoom:
 
         # Seat registry: token -> {seatId, playerId, playerName, role, viewer, joinedAt}
         self.seats_by_token: dict[str, dict[str, Any]] = {}
+        # One-time character seat invites issued by GM: inviteToken -> characterId
+        self.character_invites: dict[str, str] = {}
         self.public_feed: list[dict[str, Any]] = []
         self.subscribers: dict[str, tuple[dict[str, Any], queue.Queue[dict[str, Any]]]] = {}
 
@@ -81,12 +93,30 @@ class MultiplayerRoom:
             "joinedAt": self.created_at,
         }
 
-    def public_summary(self) -> dict[str, Any]:
+    def touch(self) -> None:
+        self.last_activity = time.monotonic()
+
+    def valid_character_ids(self) -> set[str]:
+        ids: set[str] = set()
+        for ch in self.runtime.scenario.get("characterMemories", []):
+            if isinstance(ch, dict) and isinstance(ch.get("characterId"), str) and ch["characterId"].strip():
+                ids.add(ch["characterId"].strip())
+        trt = self.runtime.scenario.get("talemoaRuntime")
+        if isinstance(trt, dict):
+            for s in trt.get("suspects", []):
+                if isinstance(s, dict) and isinstance(s.get("id"), str) and s["id"].strip():
+                    ids.add(s["id"].strip())
+        return ids
+
+    def member_list(self) -> list[dict[str, Any]]:
         with self.lock:
-            players = [
+            return [
                 {"seatId": s["seatId"], "playerName": s["playerName"], "role": s["role"]}
                 for s in self.seats_by_token.values()
             ]
+
+    def public_summary(self) -> dict[str, Any]:
+        with self.lock:
             return {
                 "roomId": self.room_id,
                 "roomName": self.room_name,
@@ -96,23 +126,60 @@ class MultiplayerRoom:
                 "stateVersion": self.state_version,
                 "turnCount": self.runtime.state["turnCount"],
                 "pinnedRuleVersion": self.runtime.state.get("pinnedRuleVersion"),
-                "memberCount": len(players),
-                "members": players,
+                "memberCount": len(self.seats_by_token),
                 "createdAt": self.created_at,
             }
 
-    def join(self, player_name: str, role: str = "PLAYER", character_id: str | None = None) -> dict[str, Any]:
+    def create_character_invite(self, seat: dict[str, Any], character_id: str) -> dict[str, Any]:
+        if seat["viewer"] != "gm_only":
+            raise PermissionError("캐릭터 좌석 초대 토큰은 GM 토큰으로만 발급할 수 있습니다.")
         with self.lock:
+            self.touch()
+            cid = (character_id or "").strip() if isinstance(character_id, str) else ""
+            if not cid or cid not in self.valid_character_ids():
+                raise ValueError(f"시나리오에 존재하지 않는 캐릭터 ID입니다: '{cid}'")
+            if any(s["viewer"] == f"character:{cid}" for s in self.seats_by_token.values()):
+                raise ValueError(f"캐릭터 '{cid}' 좌석은 이미 다른 플레이어가 사용 중입니다.")
+            invite_token = secrets.token_urlsafe(24)
+            self.character_invites[invite_token] = cid
+            return {
+                "roomId": self.room_id,
+                "characterId": cid,
+                "inviteToken": invite_token,
+            }
+
+    def join(
+        self,
+        player_name: str,
+        role: str = "PLAYER",
+        character_id: str | None = None,
+        invite_token: str | None = None,
+    ) -> dict[str, Any]:
+        with self.lock:
+            self.touch()
             clean_name = (player_name or "").strip()[:24] or f"플레이어{len(self.seats_by_token)}"
             if role.upper() == "GM":
                 raise PermissionError("GM 권한은 방 생성 시 발급된 gmToken으로만 접근할 수 있습니다.")
 
+            cid = character_id.strip() if isinstance(character_id, str) and character_id.strip() else None
+            inv = invite_token.strip() if isinstance(invite_token, str) and invite_token.strip() else None
+
             # Determine strictly bound viewer & playerId
-            if character_id and isinstance(character_id, str) and character_id.strip():
-                cid = character_id.strip()
+            if cid is not None or inv is not None:
+                valid_cids = self.valid_character_ids()
+                if cid is not None and cid not in valid_cids:
+                    raise ValueError(f"시나리오에 존재하지 않는 캐릭터 ID입니다: '{cid}'")
+                if inv is None or inv not in self.character_invites:
+                    raise PermissionError("캐릭터 좌석 참가는 GM이 발급한 1회용 초대 토큰(inviteToken)이 필요합니다.")
+                invited_cid = self.character_invites[inv]
+                if cid is not None and cid != invited_cid:
+                    raise PermissionError("초대 토큰이 요청한 캐릭터 좌석과 일치하지 않습니다.")
+                cid = invited_cid
                 # Prevent two different users from stealing the exact same character seat
                 if any(s["viewer"] == f"character:{cid}" for s in self.seats_by_token.values()):
                     raise ValueError(f"캐릭터 '{cid}' 좌석은 이미 다른 플레이어가 사용 중입니다.")
+                # Consume one-time invite token
+                self.character_invites.pop(inv, None)
                 viewer = f"character:{cid}"
                 pid = cid
                 seat_id = cid
@@ -180,6 +247,7 @@ class MultiplayerRoom:
     def get_view_for_seat(self, seat: dict[str, Any], viewer_override: str | None = None) -> dict[str, Any]:
         viewer = viewer_override if (seat["viewer"] == "gm_only" and viewer_override) else seat["viewer"]
         with self.lock:
+            self.touch()
             view = self.runtime.get_view(viewer)
             runner = StandaloneRunner(self.runtime, knowledge_pkg=self.knowledge_pkg)
             actions = runner.available_actions(viewer=viewer)
@@ -190,7 +258,7 @@ class MultiplayerRoom:
                 "roomName": self.room_name,
                 "stateVersion": self.state_version,
                 "seat": seat,
-                "members": self.public_summary()["members"],
+                "members": self.member_list(),
                 "view": view,
                 "actions": actions,
                 "feed": self.get_filtered_feed(viewer),
@@ -198,6 +266,7 @@ class MultiplayerRoom:
 
     def step_for_seat(self, seat: dict[str, Any], action: dict[str, Any], expected_version: int | None = None) -> dict[str, Any]:
         with self.lock:
+            self.touch()
             if expected_version is not None and int(expected_version) != self.state_version:
                 raise RuntimeError(f"VERSION_CONFLICT:{self.state_version}")
 
@@ -247,6 +316,7 @@ class MultiplayerRoom:
         if seat["viewer"] != "gm_only":
             raise PermissionError("직접 상태 패치(/patch)는 GM 토큰만 수행할 수 있습니다.")
         with self.lock:
+            self.touch()
             if expected_version is not None and int(expected_version) != self.state_version:
                 raise RuntimeError(f"VERSION_CONFLICT:{self.state_version}")
             res = self.runtime.apply_patch(patch)
@@ -295,20 +365,49 @@ class RoomManager:
         knowledge_pkg: dict[str, Any] | None = None,
         state_dir: Path | None = None,
         feedback_path: Path | None = None,
+        allow_room_listing: bool = False,
+        max_rooms: int = 32,
+        idle_ttl_seconds: float = 3600.0,
     ) -> None:
         self.lock = threading.RLock()
         self.default_scenario = copy.deepcopy(default_scenario)
         self.knowledge_pkg = copy.deepcopy(knowledge_pkg) if isinstance(knowledge_pkg, dict) else None
         self.state_dir = state_dir
         self.feedback_path = feedback_path or (ROOT_DIR / "playtest_logs" / "playtest_feedback.jsonl")
+        self.allow_room_listing = bool(allow_room_listing)
+        self.max_rooms = max(1, int(max_rooms))
+        self.idle_ttl_seconds = max(1.0, float(idle_ttl_seconds))
         self.rooms: dict[str, MultiplayerRoom] = {}
+
+    def prune_idle_rooms(self) -> int:
+        now = time.monotonic()
+        with self.lock:
+            expired = [
+                code
+                for code, rm in self.rooms.items()
+                if not rm.subscribers and (now - rm.last_activity) > self.idle_ttl_seconds
+            ]
+            for code in expired:
+                self.rooms.pop(code, None)
+            return len(expired)
 
     def create_room(self, room_name: str = "", scenario_override: dict[str, Any] | None = None) -> dict[str, Any]:
         with self.lock:
-            code = "TM-" + secrets.token_hex(2).upper()
+            self.prune_idle_rooms()
+            if len(self.rooms) >= self.max_rooms:
+                raise OverflowError(f"최대 동시 방 수 제한({self.max_rooms})에 도달했습니다.")
+            if scenario_override is not None:
+                if not isinstance(scenario_override, dict):
+                    raise ValueError("scenario는 JSON 객체여야 합니다.")
+                errs, _ = validate_scenario(scenario_override)
+                if errs:
+                    raise ValueError(f"시나리오 검증 실패: {errs[0]}")
+                sc = scenario_override
+            else:
+                sc = self.default_scenario
+            code = "TM-" + secrets.token_hex(4).upper()
             while code in self.rooms:
-                code = "TM-" + secrets.token_hex(2).upper()
-            sc = scenario_override if isinstance(scenario_override, dict) else self.default_scenario
+                code = "TM-" + secrets.token_hex(4).upper()
             room = MultiplayerRoom(
                 code,
                 sc,
@@ -334,6 +433,9 @@ class RoomManager:
 
     def list_rooms(self) -> list[dict[str, Any]]:
         with self.lock:
+            self.prune_idle_rooms()
+            if not self.allow_room_listing:
+                return []
             return [rm.public_summary() for rm in self.rooms.values()]
 
     def record_feedback(self, room: MultiplayerRoom, seat: dict[str, Any], body: dict[str, Any]) -> dict[str, Any]:
@@ -448,7 +550,14 @@ def create_room_http_server(
                     )
                     return
                 if parsed.path == "/rooms":
-                    self._send_json({"rooms": manager.list_rooms()})
+                    rooms = manager.list_rooms()
+                    self._send_json(
+                        {
+                            "listingEnabled": manager.allow_room_listing,
+                            "activeRooms": len(manager.rooms),
+                            "rooms": rooms,
+                        }
+                    )
                     return
 
                 # /rooms/:roomId/(view|events|endings|goals)
@@ -532,6 +641,7 @@ def create_room_http_server(
                             player_name=str(body.get("playerName", "")),
                             role=str(body.get("role", "PLAYER")),
                             character_id=body.get("characterId"),
+                            invite_token=body.get("inviteToken"),
                         )
                         self._send_json(res)
                         return
@@ -540,6 +650,10 @@ def create_room_http_server(
                     req_viewer = body.get("viewer")
                     seat = room.authorize(token, requested_viewer=req_viewer)
 
+                    if action == "invites":
+                        res = room.create_character_invite(seat, str(body.get("characterId", "")))
+                        self._send_json(res, HTTPStatus.CREATED)
+                        return
                     if action == "step":
                         res = room.step_for_seat(seat, body.get("action", body), expected_version=body.get("expectedVersion"))
                         self._send_json(res)
@@ -549,6 +663,7 @@ def create_room_http_server(
                         self._send_json(res)
                         return
                     if action == "roll":
+                        room.touch()
                         roll_seed = body.get("seed") if seat["viewer"] == "gm_only" else None
                         res = room.runtime.roll_dice(str(body.get("formula", "2d6")), seed=roll_seed)
                         self._send_json(res)
@@ -563,6 +678,8 @@ def create_room_http_server(
                 self._send_json({"error": str(exc)}, HTTPStatus.FORBIDDEN)
             except KeyError as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)
+            except OverflowError as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.TOO_MANY_REQUESTS)
             except RuntimeError as exc:
                 if str(exc).startswith("VERSION_CONFLICT:"):
                     latest = int(str(exc).split(":", 1)[1])
@@ -573,7 +690,8 @@ def create_room_http_server(
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
 
         def log_message(self, fmt: str, *args: Any) -> None:
-            sys.stderr.write(f"[qwapqwap-rooms] {self.address_string()} - {fmt % args}\n")
+            safe_msg = _redact_log_secrets(fmt % args)
+            sys.stderr.write(f"[qwapqwap-rooms] {self.address_string()} - {safe_msg}\n")
 
     return ThreadingHTTPServer((host, port), RoomHandler)
 
@@ -586,6 +704,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--feedback-log", default=str(ROOT_DIR / "playtest_logs" / "playtest_feedback.jsonl"))
     parser.add_argument("--host", default="127.0.0.1", help="Use 0.0.0.0 for LAN mobile/multi-device playtest")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--allow-room-listing", action="store_true", help="Expose active room summaries on GET /rooms (local LAN dev only)")
+    parser.add_argument("--max-rooms", type=int, default=32, help="Maximum concurrent rooms before returning HTTP 429")
+    parser.add_argument("--idle-ttl", type=float, default=3600.0, help="Idle room expiration TTL in seconds")
     args = parser.parse_args(argv)
 
     sc = json.loads(Path(args.scenario).read_text(encoding="utf-8-sig"))
@@ -598,6 +719,9 @@ def main(argv: list[str] | None = None) -> int:
         knowledge_pkg=kpkg,
         state_dir=Path(args.state_dir) if args.state_dir else None,
         feedback_path=Path(args.feedback_log) if args.feedback_log else None,
+        allow_room_listing=args.allow_room_listing,
+        max_rooms=args.max_rooms,
+        idle_ttl_seconds=args.idle_ttl,
     )
     srv = create_room_http_server(mgr, host=args.host, port=args.port)
     sys.stderr.write(

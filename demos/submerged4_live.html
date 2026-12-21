@@ -319,7 +319,10 @@
         const res = await client.listRooms();
         const box = $("openRoomsBox");
         if (!res.rooms || !res.rooms.length) {
-          box.innerHTML = `<span class="muted">열린 방이 없습니다. 새 방을 만들어 시작해 보세요.</span>`;
+          const msg = res.listingEnabled === false
+            ? "방 목록 비공개 모드입니다. 초대받은 방 코드를 입력하거나 새 방을 만들어 시작하세요."
+            : "열린 방이 없습니다. 새 방을 만들어 시작해 보세요.";
+          box.innerHTML = `<span class="muted">${esc(msg)}</span>`;
           return;
         }
         box.innerHTML = "";

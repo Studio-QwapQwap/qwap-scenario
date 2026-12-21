@@ -6,11 +6,13 @@
 4. Human playtest feedback -> secret scrubbing -> QwapLab regression_human ingestion
 """
 
+import io
 import json
 import sys
 import tempfile
 import threading
 import time
+from contextlib import redirect_stderr
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -57,15 +59,49 @@ def test_mm_token_security_and_per_viewer_sse_isolation():
             rid = created["roomId"]
             gm_tok = created["gmToken"]
 
-            # Join Player B and Player C on separate seats
-            st_b, jb = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "유저B", "characterId": "char-b"})
-            st_c, jc = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "유저C", "characterId": "char-c"})
+            # Character seat invite enforcement:
+            # 1) Joining a character seat without a GM invite token MUST return 403
+            st_no_inv, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-b"})
+            assert st_no_inv == 403, f"Expected 403 without invite token, got {st_no_inv}"
+
+            # 2) Unknown characterId MUST return 400 (both on /join and /invites)
+            st_bad_cid, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-unknown"})
+            assert st_bad_cid == 400, f"Expected 400 for unknown characterId, got {st_bad_cid}"
+            st_bad_inv, _ = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-unknown"}, token=gm_tok)
+            assert st_bad_inv == 400
+
+            # 3) GM issues one-time invites for char-b and char-c
+            st_ib, inv_b = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-b"}, token=gm_tok)
+            st_ic, inv_c = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-c"}, token=gm_tok)
+            assert st_ib == 201 and st_ic == 201
+
+            # Join Player B and Player C using their one-time character invite tokens
+            st_b, jb = _req(
+                f"{base}/rooms/{rid}/join",
+                "POST",
+                {"playerName": "유저B", "characterId": "char-b", "inviteToken": inv_b["inviteToken"]},
+            )
+            st_c, jc = _req(
+                f"{base}/rooms/{rid}/join",
+                "POST",
+                {"playerName": "유저C", "characterId": "char-c", "inviteToken": inv_c["inviteToken"]},
+            )
             assert st_b == 200 and st_c == 200
             tok_b, tok_c = jb["token"], jc["token"]
 
-            # Duplicate character seat claim MUST fail (400)
-            st_dup, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-b"})
-            assert st_dup == 400
+            # 4) Reusing a consumed invite token MUST return 403
+            st_reuse, _ = _req(
+                f"{base}/rooms/{rid}/join",
+                "POST",
+                {"playerName": "침입자", "characterId": "char-b", "inviteToken": inv_b["inviteToken"]},
+            )
+            assert st_reuse == 403, f"Expected 403 on reused invite token, got {st_reuse}"
+
+            # 5) Non-GM cannot mint character invites (403); GM cannot invite already-taken seat (400)
+            st_p_inv, _ = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-a"}, token=tok_b)
+            assert st_p_inv == 403
+            st_dup_inv, _ = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-b"}, token=gm_tok)
+            assert st_dup_inv == 400
 
             # Privilege escalation attacks MUST return 403 Forbidden!
             st_no_tok, _ = _req(f"{base}/rooms/{rid}/view", "GET")
@@ -99,9 +135,10 @@ def test_mm_token_security_and_per_viewer_sse_isolation():
             sse_t.join(timeout=3.0)
 
             assert len(sse_events) >= 2, f"Expected live SSE push events, got {len(sse_events)}"
-            # Player B's SSE payload MUST NOT contain GM truth, isCulprit of others, or C's private clue!
+            # Player B's SSE payload MUST NOT contain GM truth, isCulprit of others, rngSeed, or C's private clue!
             b_sse_dump = json.dumps(sse_events[-1], ensure_ascii=False)
             assert "태엽 나사" not in b_sse_dump
+            assert "rngSeed" not in b_sse_dump and "rngCounter" not in b_sse_dump
             assert "isCulprit" not in json.dumps(sse_events[-1]["snapshot"]["view"]["murderMystery"]["suspects"])
             assert len(sse_events[-1]["snapshot"]["view"]["characterPrivate"]["privateClues"]) == 0
         finally:
@@ -262,8 +299,79 @@ def test_player_cannot_impersonate_or_choose_dice_seed():
             srv.server_close()
 
 
+def test_p1_room_hardening_listing_limits_validation_and_log_redaction():
+    sc = json.loads((ROOT_DIR / "examples" / "trpg_submerged4.json").read_text(encoding="utf-8-sig"))
+    kpkg = load_package(ROOT_DIR / "sim_lab" / "releases" / "knowledge_v4.json")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        # 1) Default room listing is hidden; room codes have 32-bit hex entropy (TM-XXXXXXXX)
+        mgr = RoomManager(
+            sc,
+            knowledge_pkg=kpkg,
+            state_dir=Path(tmp),
+            feedback_path=Path(tmp) / "fb.jsonl",
+            allow_room_listing=False,
+            max_rooms=2,
+            idle_ttl_seconds=1.0,
+        )
+        srv = create_room_http_server(mgr, host="127.0.0.1", port=0)
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{port}"
+
+        stderr_buf = io.StringIO()
+        try:
+            with redirect_stderr(stderr_buf):
+                st1, r1 = _req(f"{base}/rooms", "POST", {"roomName": "방1"})
+                assert st1 == 201 and r1["roomId"].startswith("TM-") and len(r1["roomId"]) == 11
+
+                # Default GET /rooms hides room codes & member names
+                st_list, list_body = _req(f"{base}/rooms", "GET")
+                assert st_list == 200 and list_body["listingEnabled"] is False
+                assert list_body["rooms"] == [] and list_body["activeRooms"] == 1
+
+                # Invalid scenario_override MUST return 400
+                st_bad_sc, _ = _req(f"{base}/rooms", "POST", {"roomName": "잘못된 방", "scenario": {"id": "broken"}})
+                assert st_bad_sc == 400
+
+                # Creating up to max_rooms succeeds, exceeding max_rooms returns 429
+                st2, r2 = _req(f"{base}/rooms", "POST", {"roomName": "방2"})
+                assert st2 == 201
+                st3, _ = _req(f"{base}/rooms", "POST", {"roomName": "방3"})
+                assert st3 == 429
+
+                # Idle room cleanup frees capacity
+                mgr.rooms[r2["roomId"]].last_activity -= 10.0
+                st3_after, _ = _req(f"{base}/rooms", "POST", {"roomName": "방3-정리후"})
+                assert st3_after == 201
+
+                # SSE request with ?token=... MUST redact the secret token from server logs
+                _, joined = _req(f"{base}/rooms/{r1['roomId']}/join", "POST", {"playerName": "민수"})
+                secret_tok = joined["token"]
+                with urlopen(f"{base}/rooms/{r1['roomId']}/events?token={secret_tok}", timeout=5) as stream:
+                    first_line = stream.readline().decode("utf-8")
+                    assert first_line.startswith("data: ")
+                    assert "rngSeed" not in first_line
+
+            logged = stderr_buf.getvalue()
+            assert secret_tok not in logged, f"Secret token leaked into server log!\n{logged}"
+            assert "token=[REDACTED]" in logged, f"Expected redacted token marker in log:\n{logged}"
+
+            # 2) Even with allow_room_listing=True, /rooms exposes memberCount ONLY (never member names)
+            mgr.allow_room_listing = True
+            st_l2, l2 = _req(f"{base}/rooms", "GET")
+            assert st_l2 == 200 and l2["listingEnabled"] is True and len(l2["rooms"]) >= 1
+            for rm in l2["rooms"]:
+                assert "members" not in rm and "memberCount" in rm
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 if __name__ == "__main__":
     test_mm_token_security_and_per_viewer_sse_isolation()
     test_submerged4_multiplayer_sheets_concurrency_and_feedback_ingestor()
     test_player_cannot_impersonate_or_choose_dice_seed()
-    print("ALL MULTI-DEVICE ROOM SERVER, SSE & QWAPLAB FEEDBACK QA TESTS PASSED (3/3)")
+    test_p1_room_hardening_listing_limits_validation_and_log_redaction()
+    print("ALL MULTI-DEVICE ROOM SERVER, SSE & QWAPLAB FEEDBACK QA TESTS PASSED (4/4)")
