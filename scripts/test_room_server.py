@@ -59,14 +59,15 @@ def test_mm_token_security_and_per_viewer_sse_isolation():
             rid = created["roomId"]
             gm_tok = created["gmToken"]
 
-            # Character seat invite enforcement:
-            # 1) Joining a character seat without a GM invite token MUST return 403
-            st_no_inv, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-b"})
-            assert st_no_inv == 403, f"Expected 403 without invite token, got {st_no_inv}"
+            # Character seat invite enforcement & anti-enumeration check:
+            # 1) Joining a character seat without a GM invite token MUST ALWAYS return 403
+            #    for BOTH valid and non-existent characterIds (prevents 400 vs 403 ID enumeration oracle!)
+            st_no_inv_real, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-b"})
+            st_no_inv_fake, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-unknown"})
+            assert st_no_inv_real == 403, f"Expected 403 without invite token, got {st_no_inv_real}"
+            assert st_no_inv_fake == 403, f"Expected 403 (not 400) without invite token to prevent ID enumeration, got {st_no_inv_fake}"
 
-            # 2) Unknown characterId MUST return 400 (both on /join and /invites)
-            st_bad_cid, _ = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "침입자", "characterId": "char-unknown"})
-            assert st_bad_cid == 400, f"Expected 400 for unknown characterId, got {st_bad_cid}"
+            # 2) Authenticated GM inviting an unknown characterId MUST return 400
             st_bad_inv, _ = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-unknown"}, token=gm_tok)
             assert st_bad_inv == 400
 
@@ -74,6 +75,14 @@ def test_mm_token_security_and_per_viewer_sse_isolation():
             st_ib, inv_b = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-b"}, token=gm_tok)
             st_ic, inv_c = _req(f"{base}/rooms/{rid}/invites", "POST", {"characterId": "char-c"}, token=gm_tok)
             assert st_ib == 201 and st_ic == 201
+
+            # With a valid invite token, supplying an unknown characterId returns 400 (invite remains unconsumed)
+            st_bad_cid_with_inv, _ = _req(
+                f"{base}/rooms/{rid}/join",
+                "POST",
+                {"playerName": "유저B", "characterId": "char-unknown", "inviteToken": inv_b["inviteToken"]},
+            )
+            assert st_bad_cid_with_inv == 400, f"Expected 400 for unknown characterId with valid invite, got {st_bad_cid_with_inv}"
 
             # Join Player B and Player C using their one-time character invite tokens
             st_b, jb = _req(
@@ -288,7 +297,22 @@ def test_player_cannot_impersonate_or_choose_dice_seed():
                 gm_rolls.add(g_body["total"])
             assert len(gm_rolls) == 1, f"GM seed=7 should remain deterministic: {gm_rolls}"
 
-            # 4) XSS regression guard: no raw innerHTML interpolation in bridge or demo UI
+            # 4) Server-side action type whitelist blocks HTML/BBCode payloads before feed storage
+            for bad_type in ("<img src=x onerror=alert(1)>", "[url=javascript:alert(1)]click[/url]", "unknown_action"):
+                st_bad_act, _ = _req(
+                    f"{base}/rooms/{rid}/step",
+                    "POST",
+                    {"action": {"type": bad_type, "text": "probe"}},
+                    token=tok_alice,
+                )
+                assert st_bad_act == 400, f"Expected 400 for disallowed action type {bad_type!r}, got {st_bad_act}"
+            st_reset_p, _ = _req(f"{base}/rooms/{rid}/step", "POST", {"action": {"type": "reset"}}, token=tok_alice)
+            assert st_reset_p == 403, f"Non-GM reset must be 403, got {st_reset_p}"
+            _, view_after = _req(f"{base}/rooms/{rid}/view", "GET", token=tok_alice)
+            feed_dump = json.dumps(view_after["feed"], ensure_ascii=False)
+            assert "<img" not in feed_dump and "[url=" not in feed_dump
+
+            # 5) XSS regression guard: no raw innerHTML interpolation in bridge or demo UI
             bridge_src = (ROOT_DIR / "adapters" / "talemoa_bridge.js").read_text(encoding="utf-8")
             assert "innerHTML" not in bridge_src, "talemoa_bridge.js must not use innerHTML"
             demo_src = (ROOT_DIR / "demos" / "submerged4_live.html").read_text(encoding="utf-8")

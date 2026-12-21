@@ -42,6 +42,31 @@ from validate_scenario import validate_scenario
 
 _LOG_SECRET_QS_RE = re.compile(r"([?&](?:token|inviteToken|key)=)[^&\s\"']+", re.IGNORECASE)
 
+ALLOWED_ACTION_TYPES: frozenset[str] = frozenset(
+    {
+        "start",
+        "reset",
+        "freeform",
+        # Game
+        "explore",
+        "talk_npc",
+        "next_chapter",
+        "ending",
+        # TRPG
+        "chargen",
+        "choose",
+        "resolve_roll",
+        "advance_scene",
+        # Murder Mystery
+        "next_phase",
+        "investigate",
+        "share_clue",
+        "secret_talk",
+        "confront",
+        "vote",
+    }
+)
+
 
 def _redact_log_secrets(text: str) -> str:
     return _LOG_SECRET_QS_RE.sub(r"\1[REDACTED]", text)
@@ -166,15 +191,18 @@ class MultiplayerRoom:
 
             # Determine strictly bound viewer & playerId
             if cid is not None or inv is not None:
-                valid_cids = self.valid_character_ids()
-                if cid is not None and cid not in valid_cids:
-                    raise ValueError(f"시나리오에 존재하지 않는 캐릭터 ID입니다: '{cid}'")
+                # Verify one-time invite token FIRST so unauthenticated callers cannot enumerate valid characterIds (400 vs 403)
                 if inv is None or inv not in self.character_invites:
                     raise PermissionError("캐릭터 좌석 참가는 GM이 발급한 1회용 초대 토큰(inviteToken)이 필요합니다.")
                 invited_cid = self.character_invites[inv]
+                valid_cids = self.valid_character_ids()
+                if cid is not None and cid not in valid_cids:
+                    raise ValueError(f"시나리오에 존재하지 않는 캐릭터 ID입니다: '{cid}'")
                 if cid is not None and cid != invited_cid:
                     raise PermissionError("초대 토큰이 요청한 캐릭터 좌석과 일치하지 않습니다.")
                 cid = invited_cid
+                if cid not in valid_cids:
+                    raise ValueError(f"시나리오에 존재하지 않는 캐릭터 ID입니다: '{cid}'")
                 # Prevent two different users from stealing the exact same character seat
                 if any(s["viewer"] == f"character:{cid}" for s in self.seats_by_token.values()):
                     raise ValueError(f"캐릭터 '{cid}' 좌석은 이미 다른 플레이어가 사용 중입니다.")
@@ -271,6 +299,15 @@ class MultiplayerRoom:
                 raise RuntimeError(f"VERSION_CONFLICT:{self.state_version}")
 
             act = copy.deepcopy(action) if isinstance(action, dict) else {"type": "start"}
+            raw_type = act.get("type", "start")
+            if raw_type is None:
+                raw_type = "start"
+            if not isinstance(raw_type, str) or raw_type not in ALLOWED_ACTION_TYPES:
+                raise ValueError("허용되지 않는 액션 type입니다.")
+            act["type"] = raw_type
+            if raw_type == "reset" and seat["viewer"] != "gm_only":
+                raise PermissionError("방 초기화(reset)는 GM 토큰만 수행할 수 있습니다.")
+
             act["viewer"] = seat["viewer"]
             if seat["viewer"] == "gm_only":
                 act.setdefault("playerId", seat["playerId"])
