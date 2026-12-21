@@ -3,7 +3,7 @@
 QwapQwap Scenario Engine — Multi-Device Multiplayer Room Server (v5.0-alpha)
 Zero-dependency Python 3 server providing:
   - Multi-room session multiplexing (POST /rooms, GET /rooms, POST /rooms/:id/join)
-  - Strict server-side authorization via 256-bit opaque `seatToken` (`X-Qwap-Token` or `?token=...`)
+  - Strict server-side authorization via 192-bit opaque `seatToken` (`token_urlsafe(24)`, `X-Qwap-Token` or `?token=...`)
     (Clients CANNOT escalate to `gm_only` or read another player's `character:<id>` view!)
   - Per-viewer visibility-filtered real-time Server-Sent Events (`GET /rooms/:id/events?token=...`)
   - Optimistic concurrency control (`expectedVersion` -> 409 Conflict on stale writes)

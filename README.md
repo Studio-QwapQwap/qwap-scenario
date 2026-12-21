@@ -15,7 +15,7 @@
 - **Zero-LLM 단독 실행 (`standalone_runner.py`)**: 외부 LLM API·비용 0원으로 3장르(게임·TRPG·머미) 완주, 한국어 부정절(`~지 않고`/`~말고`)·위장절(`~하는 척`/`모른 척`) 파서, 다턴 의도 전환 감지(배신·유화), 톤별 차등 반응(`toneVariants`), 이탈 NPC 인과 불변식까지 지원합니다.
 - **다중 기기 실시간 룸 서버 (`room_server.py`)**:
   - 다중 방 관리(`POST /rooms`, `POST /rooms/:id/join`) 및 다인 TRPG 독립 캐릭터 시트(`p1`~`p4`)
-  - **256-bit `seatToken` 서버 측 강제 권한 검증**: 플레이어가 `gm_only`나 타 캐릭터 시점을 조회·수정하려 하면 `403 Forbidden` 차단
+  - **192-bit `seatToken`(`token_urlsafe(24)`) 서버 측 강제 권한 검증**: 플레이어가 `gm_only`나 타 캐릭터 시점을 조회·수정하려 하면 `403 Forbidden` 차단 (`scripts/test_room_server.py`)
   - **시점별 필터링 SSE 실시간 동기화 (`GET /rooms/:id/events`)** + `expectedVersion` 낙관적 동시성 제어(`409 Conflict`)
   - **테모아(TaleMoa) 브리지 (`adapters/talemoa_bridge.js`)** 및 **독립 멀티디바이스 실플레이 UI (`demos/submerged4_live.html`)** 내장
 - **4계층 지속 학습 (`learning_engine.py`)**: Canon 불변 · 세션 격리 · 플레이어 프로필(명시/추론 분리, 장기 NPC 기억, opt-out/초기화) · 경험 데이터(마이닝→검증→승인→롤백), 주사위 공정성 엄수.
