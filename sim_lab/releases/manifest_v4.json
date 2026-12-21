@@ -1,6 +1,7 @@
 {
   "baselineTag": "v4.0-baseline",
   "frozenAt": "2026-12-21T00:08:14+00:00",
+  "hashNormalization": "lf",
   "checksumsSha256": {
     "SKILL.md": "317f3d85c845ce5c945086cec62634de5ad68f1e41fd6f2161b03755f0af067f",
     "scripts/validate_scenario.py": "ebb96e8b5fefaa20f4127e057491048bd29bd7c9e0c166f33e4eed1ee4f46b04",
@@ -8,7 +9,7 @@
     "scripts/standalone_runner.py": "cab51d7897820641fcf279deef503c5ef9490f2baa9beee644bc55219ca44cc1",
     "scripts/learning_engine.py": "07f545e0cf2d1ed67ca73dd54cd8a2f64eeb35dd918805f04cbafdebced0b0ca",
     "scripts/qwapqwap_client.js": "c3f0a02a1a28442b11950c9fad09f584815bd22eacba74514c10e3fc804709ff",
-    "sim_lab/releases/knowledge_v4.json": "ae2685d3a5b2d190b2001407056bbd1074bdf6c48f043a6b8cbfcae7026765d1"
+    "sim_lab/releases/knowledge_v4.json": "1dfaaf6aeabdd2fd0f0935c21415f19a124fad4226e26fc32c062d95eed45205"
   },
   "verifiedSuites": {
     "validate_scenario": "7/7 PASS",

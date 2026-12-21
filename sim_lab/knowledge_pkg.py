@@ -178,7 +178,7 @@ def save_package(pkg: dict[str, Any], path: str | Path) -> None:
     text = json.dumps(pkg, ensure_ascii=False, indent=2)
     fd, tmp_name = tempfile.mkstemp(prefix=".qwap_pkg_", suffix=".tmp", dir=str(p.parent))
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         os.replace(tmp_name, p)
     except Exception:
