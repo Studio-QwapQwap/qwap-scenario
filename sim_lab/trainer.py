@@ -177,7 +177,7 @@ def run_training_cycle(
     reg_v1, _, _, _ = _evaluate_split(
         sb_v1, datasets["regression"], use_test_vocab=False, seed=seed + 700, max_runs=max_runs_per_split
     )
-    test_v1, _, test_traces_v1, human_queue = _evaluate_split(
+    test_v1, _, _, human_queue = _evaluate_split(
         sb_v1,
         datasets["test"],
         use_test_vocab=True,

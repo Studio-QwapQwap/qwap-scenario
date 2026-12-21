@@ -24,10 +24,10 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from runtime_engine import ScenarioRuntime, roll_dice
+    from runtime_engine import ScenarioRuntime
 except ImportError:
     sys.path.insert(0, str(Path(__file__).parent))
-    from runtime_engine import ScenarioRuntime, roll_dice
+    from runtime_engine import ScenarioRuntime
 
 # ----------------------------------------------------------------------
 # Tone-Aware Profiles (Genre & Tone Versatility)
@@ -893,7 +893,7 @@ class StandaloneRunner:
                 tone_note_new = f"신뢰를 쌓은 직후 배신적 행동('{safe_display_text[:20]}')을 겪어 깊이 경계함"
             elif pivot_type == "deescalation_after_hostility":
                 new_stage = "안면" if tier != "miss" else "경계"
-                tone_note_new = f"직전 압박 이후 태도를 누그러뜨린 진심을 살피며 조심스레 응대함"
+                tone_note_new = "직전 압박 이후 태도를 누그러뜨린 진심을 살피며 조심스레 응대함"
             else:
                 new_stage = "신뢰" if tier == "strong_hit" else ("경계" if tier == "miss" and intent_id in ("social_intimidate", "social_deceive") else "안면")
                 tone_note_new = f"방금 일어난 돌발 행동('{safe_display_text[:24]}')을 생생히 기억하며 반응함"
@@ -939,7 +939,7 @@ class StandaloneRunner:
             patch["doomClockReason"] = dc_reason
 
         patch_res = self.rt.apply_patch(patch)
-        item_tag = f" + 소지품 보너스(+1)" if item_bonus else ""
+        item_tag = " + 소지품 보너스(+1)" if item_bonus else ""
         rule_title = active_rule.get("label", intent_label) if active_rule else intent_label
         scene_label = (
             "세계 법칙 발동"

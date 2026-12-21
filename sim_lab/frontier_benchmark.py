@@ -11,7 +11,6 @@ Designed specifically to break engines that scored 100% on standard benchmarks:
 
 from __future__ import annotations
 
-import copy
 import json
 import sys
 from pathlib import Path
@@ -40,7 +39,7 @@ def test_multi_turn_intent_shift(pkg: dict[str, Any] | None = None) -> dict[str,
     runner.step({"type": "chargen", "seed": 7})
 
     # Scenario A: Trust buildup -> Betrayal pivot (social_persuade -> stealth_sneak on same NPC!)
-    t1 = runner.step(
+    runner.step(
         {
             "type": "freeform",
             "text": "박 영감에게 따뜻한 말로 안심시키며 진심으로 협력을 제안한다",
@@ -55,7 +54,7 @@ def test_multi_turn_intent_shift(pkg: dict[str, Any] | None = None) -> dict[str,
         }
     )
     # Scenario B: Intimidate -> De-escalation pivot (social_intimidate -> social_persuade)
-    t3 = runner.step(
+    runner.step(
         {
             "type": "freeform",
             "text": "강 소장에게 큰소리로 위협하며 당장 물러서라고 호통친다!",
@@ -115,7 +114,6 @@ def test_competing_secret_agendas(pkg: dict[str, Any] | None = None) -> dict[str
     # Firewall check: char-a MUST NOT see char-b's or char-c's secret goals!
     va = rt.get_view("character:char-a")
     vb = rt.get_view("character:char-b")
-    vc = rt.get_view("character:char-c")
     a_dump = json.dumps(va, ensure_ascii=False)
     b_dump = json.dumps(vb, ensure_ascii=False)
 

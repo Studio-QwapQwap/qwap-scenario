@@ -7,7 +7,6 @@
 5. In-flight session pinnedRuleVersion protection + package rollback + BudgetGuard enforcement
 """
 
-import json
 import sys
 import tempfile
 from pathlib import Path
@@ -20,7 +19,7 @@ sys.path.insert(0, str(ROOT_DIR / "scripts"))
 from env_generator import GENRE_FAMILIES, build_datasets, compute_structural_fingerprint, generate_scenario
 from evaluator import evaluate_trace
 from export_dataset import export_dpo_preferences, export_human_review_queue, export_sft_dataset
-from knowledge_pkg import create_empty_package, load_package, rollback_package, save_package
+from knowledge_pkg import create_empty_package, load_package, rollback_package
 from llm_bridge import AdversarialPlayerAdapter, BudgetExceededError, BudgetGuard, MockTeacherAdapter, QualitativeJudgePanel
 from runtime_engine import ScenarioRuntime
 from sandbox import TrainingSandbox
@@ -131,7 +130,7 @@ def test_full_v0_to_v1_training_cycle_pinning_rollback_and_budget():
         # Running session version pinning: session started with v0 stays pinned to v0!
         sc = generate_scenario("genre-hybrid", seed=9, split="test")
         rt_v0 = ScenarioRuntime(sc)
-        runner_v0 = StandaloneRunner(rt_v0, knowledge_pkg=create_empty_package(version=0))
+        StandaloneRunner(rt_v0, knowledge_pkg=create_empty_package(version=0))
         assert rt_v0.state["pinnedRuleVersion"] == 0
         # Even if v1 package is later passed to the SAME in-flight session, rules from v1 (> pinned 0) are ignored!
         runner_same = StandaloneRunner(rt_v0, knowledge_pkg=pkg_v1)

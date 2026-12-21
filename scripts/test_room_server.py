@@ -169,15 +169,14 @@ def test_submerged4_multiplayer_sheets_concurrency_and_feedback_ingestor():
 
             _, created = _req(f"{base}/rooms", "POST", {"roomName": "수몰지 4번지 실플레이"})
             rid = created["roomId"]
-            gm_tok = created["gmToken"]
 
             _, p1 = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "민수"})
             _, p2 = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "지연"})
             tok1, tok2 = p1["token"], p2["token"]
 
             # Both players independently run chargen -> two separate sheets in shared room!
-            st1, r1 = _req(f"{base}/rooms/{rid}/step", "POST", {"action": {"type": "chargen", "seed": 1}}, token=tok1)
-            st2, r2 = _req(f"{base}/rooms/{rid}/step", "POST", {"action": {"type": "chargen", "seed": 2}}, token=tok2)
+            st1, _ = _req(f"{base}/rooms/{rid}/step", "POST", {"action": {"type": "chargen", "seed": 1}}, token=tok1)
+            st2, _ = _req(f"{base}/rooms/{rid}/step", "POST", {"action": {"type": "chargen", "seed": 2}}, token=tok2)
             assert st1 == 200 and st2 == 200
 
             _, view1 = _req(f"{base}/rooms/{rid}/view", "GET", token=tok1)
