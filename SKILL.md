@@ -1,9 +1,9 @@
 ---
-name: qwapqwap-scenario
-description: 게임·TRPG·머더미스터리 3개 장르를 하나의 공통 서사 엔진으로 공동 설계·집필·독립 검수하고, 완성된 시나리오를 실제 게임·TRPG·머미 런타임에 그대로 붙여 실시간 NPC 대화·AI GM/코파일럿·시점 격리 진행까지 구동하는 오픈소스 시나리오 스킬.
+name: qwap-scenario
+description: 게임·TRPG·머더미스터리 3개 장르를 하나의 공통 서사 엔진으로 공동 설계·집필·독립 검수하고, 완성된 시나리오를 Zero-LLM 오프라인 실행·실시간 다중 기기 멀티플레이·지속 학습까지 그대로 붙여 구동하는 오픈소스 서사 엔진 및 시나리오 스킬(Qwap Scenario).
 ---
 
-# 쾁쾁 시나리오 스킬 (QwapQwap Scenario Skill · v3.0)
+# Qwap Scenario (v5.0-alpha · Baseline v4.0)
 
 > **창작자의 머릿속 느낌과 세계관을 질문으로 이끌어내어 빈틈없고 맛있게 완성하고, 그 원장을 실제 게임·TRPG·머더미스터리 런타임에 그대로 붙여 실시간으로 굴리는 오픈소스 서사 엔진**
 

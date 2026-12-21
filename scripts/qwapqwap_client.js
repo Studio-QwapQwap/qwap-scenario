@@ -17,6 +17,7 @@
   } else {
     const exported = factory();
     root.QwapQwapClient = exported.QwapQwapClient;
+    root.QwapRoomClient = exported.QwapRoomClient;
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   class QwapQwapClient {
@@ -250,5 +251,122 @@
     }
   }
 
-  return { QwapQwapClient };
+  class QwapRoomClient {
+    /**
+     * Multi-device multiplayer room client with opaque seatToken auth & SSE live sync.
+     * @param {string} [baseUrl="http://127.0.0.1:8765"]
+     */
+    constructor(baseUrl = "http://127.0.0.1:8765", fetchImpl = null) {
+      this.baseUrl = String(baseUrl).replace(/\/+$/, "");
+      this._fetch = fetchImpl || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
+      this.roomId = null;
+      this.token = null;
+      this.seat = null;
+      this.stateVersion = 0;
+      this._eventSource = null;
+    }
+
+    async _req(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (this.token) headers["X-Qwap-Token"] = this.token;
+      const res = await this._fetch(`${this.baseUrl}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+      if (!res.ok) {
+        const err = new Error(data.error || `HTTP ${res.status}`);
+        err.status = res.status;
+        err.payload = data;
+        throw err;
+      }
+      if (typeof data.stateVersion === "number") this.stateVersion = data.stateVersion;
+      return data;
+    }
+
+    listRooms() {
+      return this._req("/rooms", { method: "GET" });
+    }
+
+    async createRoom(roomName = "") {
+      const res = await this._req("/rooms", { method: "POST", body: JSON.stringify({ roomName }) });
+      this.roomId = res.roomId;
+      this.token = res.gmToken;
+      this.seat = res.seat;
+      return res;
+    }
+
+    async joinRoom(roomId, { playerName = "플레이어", role = "PLAYER", characterId = null } = {}) {
+      const res = await this._req(`/rooms/${encodeURIComponent(roomId)}/join`, {
+        method: "POST",
+        body: JSON.stringify({ playerName, role, characterId }),
+      });
+      this.roomId = res.roomId;
+      this.token = res.token;
+      this.seat = res.seat;
+      return res;
+    }
+
+    getView() {
+      return this._req(`/rooms/${encodeURIComponent(this.roomId)}/view`, { method: "GET" });
+    }
+
+    step(action, { checkVersion = false } = {}) {
+      const body = { action };
+      if (checkVersion) body.expectedVersion = this.stateVersion;
+      return this._req(`/rooms/${encodeURIComponent(this.roomId)}/step`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+    }
+
+    freeform(text, opts = {}) {
+      return this.step({ type: "freeform", text, ...opts });
+    }
+
+    gmPatch(patch) {
+      return this._req(`/rooms/${encodeURIComponent(this.roomId)}/patch`, {
+        method: "POST",
+        body: JSON.stringify({ patch }),
+      });
+    }
+
+    submitFeedback({ category = "unnatural", playerText = "", engineOutput = "", expectedIntent = "", note = "" }) {
+      return this._req(`/rooms/${encodeURIComponent(this.roomId)}/feedback`, {
+        method: "POST",
+        body: JSON.stringify({ category, playerText, engineOutput, expectedIntent, note }),
+      });
+    }
+
+    subscribeEvents(onEvent, onError = null) {
+      if (typeof EventSource !== "function") {
+        throw new Error("EventSource is only available in browser environments.");
+      }
+      this.disconnectEvents();
+      const url = `${this.baseUrl}/rooms/${encodeURIComponent(this.roomId)}/events?token=${encodeURIComponent(this.token)}`;
+      const es = new EventSource(url);
+      es.onmessage = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.data);
+          if (parsed.snapshot && typeof parsed.snapshot.stateVersion === "number") {
+            this.stateVersion = parsed.snapshot.stateVersion;
+          }
+          onEvent(parsed);
+        } catch (err) {
+          if (onError) onError(err);
+        }
+      };
+      es.onerror = (err) => {
+        if (onError) onError(err);
+      };
+      this._eventSource = es;
+      return es;
+    }
+
+    disconnectEvents() {
+      if (this._eventSource) {
+        this._eventSource.close();
+        this._eventSource = null;
+      }
+    }
+  }
+
+  return { QwapQwapClient, QwapRoomClient };
 });

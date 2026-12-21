@@ -1,42 +1,48 @@
-# 쾁쾁 시나리오 스킬 (QwapQwap Scenario Skill · v3.0)
+# Qwap Scenario
 
-> **게임 · TRPG · 머더미스터리** 세 장르를 하나의 공통 서사 엔진으로 설계·집필·독립 검수하고, 완성된 JSON 원장을 **실제 게임·TRPG·머더미스터리 런타임에 그대로 붙여 실시간으로 구동**할 수 있는 오픈소스 에이전트 스킬입니다.
+> **게임 · TRPG · 머더미스터리** 세 장르를 하나의 공통 서사 엔진으로 공동 설계·독립 검수하고, 완성된 시나리오 JSON을 **Zero-LLM 오프라인 실행 · 실시간 다중 기기 멀티플레이 · 지속 학습 · 독립 시뮬레이션 훈련(QwapLab)**까지 하나로 연결하는 오픈소스 서사 엔진 및 에이전트 스킬(MIT)입니다.
 
 ---
 
-## 핵심 철학 (v3.0 · Dual-Mode Engine)
+## 핵심 구성 (Dual-Mode Engine + QwapLab)
 
-### Mode A · 창작/제작 모드 (Authoring Mode)
-1. **이끌어내기 인터뷰 우선 (0단계)**: AI가 혼자 초안을 써서 던지지 않고, 창작자가 가진 느낌·세계관·분량·난이도·멀티 엔딩 의도를 먼저 질문으로 이끌어냅니다.
-2. **수미상관 & 기승전결**: 초반의 떡밥과 모티프가 자연스럽게 회수되며 기·승·전·결이 탄탄하게 흐르도록 설계합니다(TRPG는 열린 수미상관 보장).
-3. **같은 엔진, 장르별 본질 모듈**:
-   - **게임**: 세계관·NPC·주인공 여정·분량·스토리 비중·멀티 엔딩의 종합 조화
-   - **TRPG**: 탄탄한 세계관 + 열린 상황(Situation) + 공정한 위기 시계 + 주사위/유저/GM 자유도 보장 + GM 비공개 결과표
-   - **머더미스터리**: 난이도 설계 + 탄탄한 캐릭터 서사 + 증거 분산 밸런스 + 3단 분리 검수(트릭/알리바이/범인) + 5단계 시점 격리
-4. **기억·비밀 분리 & 3축 독립 검수**: 작성자와 분리된 독립 검수자가 **축 1(빈틈)** · **축 2(맛·수미상관·기승전결)** · **축 3(장르 본질)**을 각각 판정합니다.
+### 1. 창작/제작 모드 (Authoring Mode · `SKILL.md`)
+- **이끌어내기 인터뷰 우선 (0단계)**: AI가 혼자 초안을 던지지 않고 창작자의 느낌·세계관·톤·분량·난이도·멀티 엔딩 의도를 먼저 질문으로 이끌어냅니다.
+- **수미상관 4대 변주 & 7개 톤**: 호러·판타지·코미디·추리·일상물·SF·드라마에 맞춰 `subversion`(어둠/진실 전복) · `elevation`(성장/승화) · `comic_escalation`(코믹 역전) · `quiet_resonance`(일상의 재발견)을 유연하게 설계합니다.
+- **기억·비밀 분리 & 3축 독립 검수**: 작성자와 분리된 독립 검수자가 **축 1(빈틈)** · **축 2(맛·수미상관·창작성 `M6`)** · **축 3(장르 본질)**을 판정하며 Gate 1·2에서 반드시 창작자 승인을 받습니다.
 
-### Mode B · 실시간 플레이/연동 모드 (Zero-LLM 단독 · LLM 연동 · 하이브리드)
-완성된 시나리오 JSON을 문서로 끝내지 않고, 표준 Python 3 엔진(`scripts/runtime_engine.py` · `scripts/standalone_runner.py`)을 통해 **LLM 없이 100% 자체 구조만으로도 오프라인 구동**하거나, 원하는 LLM을 붙여 하이브리드로 확장합니다:
-- **Zero-LLM 단독 구동 (`step` / `play` / `POST /step`)**: API 키 없이도 게임 챕터·기억 NPC 대화·멀티 엔딩, TRPG 비공개 캐릭터 생성·`2d6` 판정·Fail Forward·공정 시계, 머미 5단계 조사·밀담·추궁·투표 결말북까지 결정적으로 완전 플레이 (자동 스포일러 가드 내장)
-- **게임 (`game_npc` · `game_director`)**: 어제 사건·호감도·`worldFlags`를 기억하는 실시간 NPC 대화, 출력 스포일러 차단, 턴 종료 후 기억 원장 패치 및 엔딩 조건 자동 판정
-- **TRPG (`trpg_gm` · `trpg_copilot`)**: 6단계 AI GM 루프(비공개 캐릭터 생성·판정 요청·Fail Forward·공정한 위기 시계) 또는 인간 GM 실시간 코파일럿
-- **머더미스터리 (`mm_host` · `mm_suspect`)**: 5단계 페이즈 상태 머신, `character:<id>` **시점 방화벽**, 개인 비공개 단서/공개 전환, 참여자만 열람 가능한 1:1 밀담 로그, 빈자리 AI 용의자 연기
+### 2. 실시간 실행 & 다중 기기 멀티플레이 (Live Runtime · `scripts/`)
+- **Zero-LLM 단독 실행 (`standalone_runner.py`)**: 외부 LLM API·비용 0원으로 3장르(게임·TRPG·머미) 완주, 한국어 부정절(`~지 않고`/`~말고`)·위장절(`~하는 척`/`모른 척`) 파서, 다턴 의도 전환 감지(배신·유화), 톤별 차등 반응(`toneVariants`), 이탈 NPC 인과 불변식까지 지원합니다.
+- **다중 기기 실시간 룸 서버 (`room_server.py`)**:
+  - 다중 방 관리(`POST /rooms`, `POST /rooms/:id/join`) 및 다인 TRPG 독립 캐릭터 시트(`p1`~`p4`)
+  - **256-bit `seatToken` 서버 측 강제 권한 검증**: 플레이어가 `gm_only`나 타 캐릭터 시점을 조회·수정하려 하면 `403 Forbidden` 차단
+  - **시점별 필터링 SSE 실시간 동기화 (`GET /rooms/:id/events`)** + `expectedVersion` 낙관적 동시성 제어(`409 Conflict`)
+  - **테모아(TaleMoa) 브리지 (`adapters/talemoa_bridge.js`)** 및 **독립 멀티디바이스 실플레이 UI (`demos/submerged4_live.html`)** 내장
+- **4계층 지속 학습 (`learning_engine.py`)**: Canon 불변 · 세션 격리 · 플레이어 프로필(명시/추론 분리, 장기 NPC 기억, opt-out/초기화) · 경험 데이터(마이닝→검증→승인→롤백), 주사위 공정성 엄수.
+
+### 3. 독립 시뮬레이션 학습 연구실 (QwapLab · `sim_lab/`)
+- 실행 엔진(`scripts/`)과 완전히 분리된 독립 훈련 환경:
+  - 9개 장르군 가상 환경 생성기(`Train / Validation / Test / Regression` 구조 지문 격리)
+  - 12종 가상 플레이어(혼합·동적 성향 전환) + 완전 격리 샌드박스(배치 · 다인 · 체크포인트 분기 재실행)
+  - 12축 다축 평가기 + 복수 정성 평가 패널(`humanReviewRequiredForRelease: true`) + 5대 프론티어 챌린지 + **독립 블라인드 5세계관 평가 (`sim_lab/blind_eval/`)**
+  - 승인된 **버전별 지식 패키지 (`sim_lab/releases/knowledge_v4.json` / `knowledge_latest.json`)**를 `--knowledge-package` 플래그로 실행 엔진에 배포(진행 중 세션은 시작 시점 버전 고정 `pinnedRuleVersion`)
+  - 실플레이 피드백 자동 환류(`sim_lab/feedback_ingestor.py`) 및 향후 소형 모델(SLM)용 SFT·DPO JSONL 익스포터
 
 ---
 
 ## 호환 범위
-- **Antigravity** (`SKILL.md` 표준 스킬)
-- **Codex** / **Claude Code** (Markdown 기반 스킬·레퍼런스 + 외부 패키지 의존성 없는 표준 Python 3 검증기 & 실시간 런타임 엔진)
-- **게임 / VTT / 웹 앱 연동**: Python 라이브러리, CLI JSON 파이프, 로컬 HTTP JSON 브리지(`127.0.0.1:8765`, CORS 지원)
+- **Antigravity** (`SKILL.md` 표준 스킬) · **Codex** · **Claude Code**
+- **실행 환경**: Python 3 표준 라이브러리 전용 (**외부 패키지 의존성 0**) + 브라우저/Node.js 무의존성 JS SDK (`scripts/qwapqwap_client.js`)
+- **게임/VTT 연동**: 테모아(TaleMoa), 웹 게임, RPG Maker MZ, Electron, Unity/Godot(HTTP/SSE/CLI)
 
 ---
 
 ## 디렉터리 구조
 ```text
-qwapqwap-scenario-skill/
-├─ SKILL.md                          # Dual-Mode 진입점 · 10단계 파이프라인 · 7대 역할
+qwap-scenario/
+├─ SKILL.md                          # Dual-Mode 스킬 진입점 · 10단계 파이프라인 · 7대 역할
 ├─ LICENSE                           # MIT License
-├─ README.md                         # 소개 · 사용법 · 실시간 연동 가이드 · 로드맵
+├─ README.md                         # 프로젝트 소개 · 빠른 실행 · 아키텍처 · 로드맵
 ├─ modules/
 │  ├─ game.md                        # 게임 모듈 (챕터·여정·플래그·실시간 NPC 훅)
 │  ├─ trpg.md                        # TRPG 모듈 (6단계 루프·위기 시계·AI GM/코파일럿)
@@ -56,89 +62,90 @@ qwapqwap-scenario-skill/
 │  └─ 05_live_runtime.md             # 실시간 NPC · AI GM/코파일럿 · 머미 호스트/AI 용의자
 ├─ scripts/
 │  ├─ validate_scenario.py           # 표준 라이브러리 시나리오 자동 검증기
-│  ├─ runtime_engine.py              # 실시간 런타임 엔진 (라이브러리 · CLI · HTTP 브리지)
-│  ├─ standalone_runner.py           # Zero-LLM 자체 결정적 플레이 & 3층 자유행동 엔진
-│  ├─ learning_engine.py             # 선택적 4계층 지속 학습 · 경험 축적 · 버전 롤백 모듈
-│  ├─ qwapqwap_client.js             # 웹 게임·테모아·Node.js용 무의존성 JS 클라이언트 SDK
-│  ├─ test_validator.py              # 검증기 회귀 테스트 (7/7)
-│  ├─ test_runtime.py                # 실시간 런타임·시점 방화벽·동시성 스트레스 테스트 (4/4)
-│  ├─ test_standalone.py             # Zero-LLM 3장르·자유행동·범용성 E2E 테스트 (5/5)
-│  └─ test_learning.py               # 지속 학습·안전 검증·장기기억·롤백 QA 테스트 (4/4)
-├─ sim_lab/                          # 독립 시뮬레이션 기반 학습 연구 패키지 (Phase 1~5 완비)
+│  ├─ runtime_engine.py              # 코어 런타임 엔진 (라이브러리 · CLI · HTTP 브리지)
+│  ├─ standalone_runner.py           # Zero-LLM 3장르 실행 · 부정/위장/복합 의도 · 다턴 전환 엔진
+│  ├─ learning_engine.py             # 선택적 4계층 지속 학습 · 장기 기억 · 버전 롤백 모듈
+│  ├─ room_server.py                 # 다중 기기 멀티플레이 룸 서버 (토큰 격리 · SSE · 피드백)
+│  ├─ qwapqwap_client.js             # 무의존성 JS SDK (QwapQwapClient · QwapRoomClient)
+│  └─ test_*.py                      # 자동 회귀 테스트 (validator · runtime · standalone · learning · room_server)
+├─ adapters/
+│  └─ talemoa_bridge.js              # 테모아(TaleMoa) play.html 옵트인 실시간 연결 브리지
+├─ demos/
+│  └─ submerged4_live.html           # 《수몰지 4번지》 다중 기기(폰·PC·GM) 실플레이 웹 UI
+├─ sim_lab/                          # QwapLab — 독립 시뮬레이션 학습 & 평가 연구실
 │  ├─ env_generator.py               # 9개 장르군 가상 환경 생성기 & Train/Val/Test/Regression 분리
-│  ├─ virtual_players.py             # 12종 가상 플레이어 · 혼합/동적 성향 전환 · 분리 어휘 풀
-│  ├─ sandbox.py                     # 격리 샌드박스 (배치 · 다중 플레이어 · 분기 재실행 · SLM JSONL)
+│  ├─ virtual_players.py             # 12종 가상 플레이어 · 혼합/동적 성향 전환
+│  ├─ sandbox.py                     # 격리 샌드박스 (배치 · 다인 · 분기 재실행 · SLM JSONL)
 │  ├─ evaluator.py                   # 12축 다축 평가기 · 10종 실패 분류 · 버전 비교 Diff
+│  ├─ frontier_benchmark.py          # 5대 고난도 프론티어 챌린지 (의도전환·비밀충돌·120턴·부정문)
 │  ├─ knowledge_pkg.py               # 버전별 지식 패키지(KnowledgePackage) 검증·승인·롤백
 │  ├─ llm_bridge.py                  # 선택적 교사/가상플레이어/복수 정성평가자 & BudgetGuard
 │  ├─ trainer.py                     # 다중 사이클 적응형 자동 훈련 오케스트레이터
-│  ├─ studio_presets.py              # 테모아 · 이상한 만물상(60턴 장기) · Project Velka(6장 분기) 벤치마크
-│  ├─ export_dataset.py              # 향후 소형 모델(SLM)용 SFT · DPO · 인간검토큐 JSONL 익스포터
+│  ├─ studio_presets.py              # 테모아 · 이상한 만물상(60턴) · Project Velka(6장) 프리셋
+│  ├─ export_dataset.py              # SLM용 SFT · DPO · 인간검토큐 JSONL 익스포터
+│  ├─ feedback_ingestor.py           # 실플레이 피드백 -> QwapLab 회귀셋·경험 환류 파이프라인
+│  ├─ blind_eval/                    # 기존 훈련과 완전 독립된 5개 미경험 세계관 블라인드 평가
 │  ├─ prompts/                       # 교사 일반화 · 적대적 플레이어 · 복수 정성 평가자 프롬프트
-│  └─ test_sim_lab.py                # Phase 1~5 통합 QA 테스트 (4/4)
+│  ├─ releases/                      # v4.0-baseline 매니페스트 · knowledge_v1~v4.json · SLM JSONL
+│  └─ test_sim_lab.py                # QwapLab Phase 1~5 통합 QA 테스트
 └─ examples/
-   ├─ game_sample.json               # 게임 검증 예제 (SF/드라마 · 모티프 전복 · 기억 연속성)
-   ├─ slice_of_life_cafe.json        # 일상물 게임 예제 (오후 4시 골목 책방 · 일상의 재발견)
-   ├─ trpg_sample.json               # TRPG 입문 검증 예제
-   ├─ trpg_submerged4.json           # TRPG 호러 실전 예제 (수몰지 4번지 · worldRules 포함)
+   ├─ game_sample.json               # 게임 예제 (SF/드라마 · 유리 천장의 도시, 에텔리아)
+   ├─ slice_of_life_cafe.json        # 일상물 게임 예제 (비 개인 오후 4시의 골목 책방)
+   ├─ trpg_sample.json               # TRPG 입문 예제 (별빛 등대의 마지막 기록)
+   ├─ trpg_submerged4.json           # TRPG 호러 실전 예제 (수몰지 4번지 JSON)
    ├─ trpg_submerged4.md             # TRPG 호러 세션 툴킷 (수몰지 4번지 Markdown)
-   ├─ comedy_fantasy_bakery.json     # TRPG 판타지 코미디 예제 (드래곤과 크루아상 · worldRules 포함)
-   ├─ mm_sample.json                 # 머더미스터리 기본 검증 예제
-   └─ mm_musicbox_sample.json        # 머더미스터리 실전 3단 검수 예제 (오르골 공방)
+   ├─ comedy_fantasy_bakery.json     # TRPG 판타지 코미디 예제 (드래곤에게 크루아상을 팔아라!)
+   ├─ mm_sample.json                 # 머더미스터리 기본 예제 (붉은 서재의 초대장)
+   └─ mm_musicbox_sample.json        # 머더미스터리 3단 검수 예제 (마지막 밤의 오르골 공방)
 ```
 
 ---
 
-## 빠른 실행 (검증 & 실시간 연동)
+## 빠른 실행
 
-### 1. 시나리오 자동 검증 & 전체 테스트
+### 1. 전체 검증 & 회귀 테스트
 ```bash
-python scripts/validate_scenario.py examples/game_sample.json examples/trpg_submerged4.json examples/mm_musicbox_sample.json
+python scripts/validate_scenario.py examples/*.json
 python scripts/test_validator.py
 python scripts/test_runtime.py
 python scripts/test_standalone.py
 python scripts/test_learning.py
+python scripts/test_room_server.py
 python sim_lab/test_sim_lab.py
+```
 
-# 독립 시뮬레이션 학습 사이클 & 스튜디오 프리셋 벤치마크 실행
-python sim_lab/trainer.py --out-dir sim_lab/artifacts --train-count 8 --val-count 4 --test-count 4 --max-runs 56
+### 2. LLM 없이 터미널 즉시 플레이 (Zero-LLM + v4 지식 패키지)
+```bash
+python scripts/runtime_engine.py play examples/trpg_submerged4.json --knowledge-package sim_lab/releases/knowledge_latest.json
+python scripts/runtime_engine.py play examples/comedy_fantasy_bakery.json --knowledge-package sim_lab/releases/knowledge_latest.json
+python scripts/runtime_engine.py play examples/slice_of_life_cafe.json --knowledge-package sim_lab/releases/knowledge_latest.json
+```
+
+### 3. 다중 기기(폰·PC·GM) 실시간 멀티플레이 & 테모아 연결
+```bash
+# LAN 멀티디바이스 룸 서버 실행 (《수몰지 4번지》 + v4 지식 패키지)
+python scripts/room_server.py examples/trpg_submerged4.json --host 0.0.0.0 --port 8765
+```
+- **독립 웹 UI**: `http://<PC-IP>:8765` (GM 방 생성 → 초대 링크로 폰·태블릿에서 플레이어 입장)
+- **테모아(TaleMoa) 연결**: `play.html?id=sc-13&qwap=http://<PC-IP>:8765`
+
+### 4. QwapLab 시뮬레이션 훈련 · 프론티어 · 블라인드 평가
+```bash
+# 독립 블라인드 5세계관 구어체 평가
+python sim_lab/blind_eval/evaluate_blind.py sim_lab/releases/knowledge_v4.json
+
+# 5대 프론티어 챌린지 & 스튜디오 프리셋 벤치마크
+python sim_lab/frontier_benchmark.py sim_lab/releases/knowledge_v4.json
 python sim_lab/studio_presets.py
 
-# 승인된 지식 패키지를 실제 실행 엔진에 바로 배포해 플레이
-python scripts/runtime_engine.py serve examples/comedy_fantasy_bakery.json --knowledge-package sim_lab/artifacts/knowledge_v1.json --port 8765
+# 실플레이 피드백 -> QwapLab 회귀셋 환류
+python sim_lab/feedback_ingestor.py playtest_logs/playtest_feedback.jsonl
 ```
-
-### 2. LLM 없이 터미널에서 바로 플레이 (Zero-LLM Standalone)
-```bash
-python scripts/runtime_engine.py play examples/trpg_submerged4.json
-python scripts/runtime_engine.py play examples/mm_musicbox_sample.json --viewer character:char-b
-python scripts/runtime_engine.py play examples/game_sample.json
-```
-
-### 2. 실시간 런타임 CLI 체험
-```bash
-# 세션 초기화 (세이브 상태 파일 생성)
-python scripts/runtime_engine.py init examples/mm_musicbox_sample.json --state session_mm.json
-
-# 시점 방화벽: char-b(제자 B) 시점으로만 조회 (진범·타인 비밀 자동 차단)
-python scripts/runtime_engine.py view examples/mm_musicbox_sample.json --state session_mm.json --viewer character:char-b
-
-# LLM 출력 직전 스포일러·메타 용어 실시간 가드 검사
-python scripts/runtime_engine.py guard examples/trpg_submerged4.json --viewer player_public --text "괴이 법칙 ②가 발동했다!"
-```
-
-### 3. 게임 · 웹 앱 · 테모아 실시간 HTTP 브리지 실행
-```bash
-python scripts/runtime_engine.py serve examples/game_sample.json --state session_game.json --port 8765
-```
-상세 엔드포인트(`/view`, `/context`, `/guard`, `/patch`, `/endings`, `/reset`)와 `StatePatch` 규격은 `references/runtime-protocol.md`를 참고하세요.
 
 ---
 
 ## 개발 로드맵
-1. **Stage 1 (완료)**: 공통 서사 엔진 (`SKILL.md`, 기억·비밀 원장, 3축 검수 기준, 스키마)
-2. **Stage 2 (완료)**: 3개 장르 모듈 (`game.md`, `trpg.md`, `murder-mystery.md`) 및 실전 예제 (*수몰지 4번지*, *마지막 밤의 오르골 공방*)
-3. **Stage 3 (완료)**: Python 자동 검증 스크립트(`validate_scenario.py`) 및 회귀 테스트
-4. **Stage 4 (완료)**: **실시간 연동 · Zero-LLM 3층 자유행동 · 4계층 지속 학습 확장 (`runtime_engine.py`, `standalone_runner.py`, `learning_engine.py`, `qwapqwap_client.js`)** — 시점 방화벽 · 출력 스포일러 가드 · `StatePatch` · 패턴 마이닝·검증·승인·롤백 · 동시성 안전 HTTP 브리지
-5. **Stage 5 (완료)**: **독립 시뮬레이션 기반 학습 시스템 (`sim_lab/` Phase 1~5)** — 9장르 가상환경 · 12종 가상 플레이어 · 격리 샌드박스 · 12축 평가 & 복수 정성 평가 패널 · 버전 고정 지식 패키지 배포(`--knowledge-package`) · 테모아/만물상/Velka 스튜디오 프리셋 · SLM용 SFT/DPO JSONL 익스포터
-6. **Stage 6 (예정)**: 별도 공개 GitHub 저장소 정식 공개 (MIT)
+1. **v1~v3 (완료)**: 공통 서사 엔진 (`SKILL.md`, 기억·비밀 원장, 3축 검수, 3장르 모듈, Zero-LLM 실행, 4계층 지속 학습)
+2. **v4.0-baseline (동결 완료 · Git 태그 `v4.0-baseline`)**: **QwapLab (`sim_lab/`)** 구축 · `knowledge_v1~v4.json` 검증 릴리즈 · 5대 프론티어 챌린지(다턴 의도 전환 · 비밀 목표 충돌 · 세계관별 차등 결과 · 120턴 인과 일관성 · 부정/위장문) 통과
+3. **v5.0-alpha (완료)**: 독립 블라인드 5세계관 평가(`blind_eval`) · 다중 기기 룸 서버(`room_server.py`, 토큰 권한 격리 · SSE 실시간 동기화) · 테모아 《수몰지 4번지》 브리지 & 실플레이 UI · QwapLab 피드백 환류
+4. **v5.x~v6.0 (후속 R&D)**: 살아 있는 세계(World Tick) & 자율 NPC · 장기 약속 원장(Promise Ledger) · 경량 자체 의도 분류 AI · `QwapFrame` / `QwapDirector` 연동 인터페이스 및 공개 패키지 배포

@@ -1,4 +1,4 @@
-# 공통 시나리오 JSON/Markdown 스키마 (`qwapqwap-scenario` v1.0 · Runtime v3.0 호환)
+# 공통 시나리오 JSON/Markdown 스키마 (`qwap-scenario` v1.0 · Runtime v3.0 호환)
 
 `scripts/validate_scenario.py`가 검증하고 `scripts/runtime_engine.py`가 실시간으로 로드해 구동하는 표준 JSON 구조입니다.
 하위 `talemoaRuntime` 필드는 **테모아(TaleMoa) v1.0 `window.TALEMOA_STORIES`**와 1:1 호환되며, `runtimeConfig`는 실시간 연동 모드(`Live Runtime`)를 위한 선택적 설정 블록입니다.

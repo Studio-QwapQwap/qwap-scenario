@@ -435,22 +435,31 @@ class StandaloneRunner:
             return [{"id": "reset", "label": "처음부터 다시 플레이하기", "action": {"type": "reset"}}]
 
         if self.genre == "trpg":
-            return self._trpg_actions()
+            pid = viewer.split(":", 1)[1] if viewer.startswith("character:") else "p1"
+            return self._trpg_actions(player_id=pid)
         if self.genre == "murder-mystery":
             return self._mm_actions(viewer)
         return self._game_actions()
 
-    def _trpg_actions(self) -> list[dict[str, Any]]:
+    def _resolve_player_id(self, act: dict[str, Any], viewer: str) -> str:
+        pid = act.get("playerId")
+        if isinstance(pid, str) and pid.strip():
+            return pid.strip()
+        if viewer.startswith("character:"):
+            return viewer.split(":", 1)[1]
+        return "p1"
+
+    def _trpg_actions(self, player_id: str = "p1") -> list[dict[str, Any]]:
         st = self.rt.state
         trt = self.rt.scenario.get("talemoaRuntime", {})
         scenes = trt.get("scenes", []) if isinstance(trt, dict) else []
 
-        if not st.get("players"):
+        if player_id not in st.get("players", {}):
             return [
                 {
                     "id": "chargen",
                     "label": "GM 비공개 결과표로 캐릭터 생성 (주사위 굴리기)",
-                    "action": {"type": "chargen"},
+                    "action": {"type": "chargen", "playerId": player_id},
                 }
             ]
 
@@ -723,7 +732,8 @@ class StandaloneRunner:
             return {"ok": False, "narration": "자유 행동 내용을 입력해 주세요.", "isFinished": False}
 
         st = self.rt.state
-        player = st.get("players", {}).get("p1", {})
+        pid = self._resolve_player_id(act, viewer)
+        player = st.get("players", {}).get(pid) or st.get("players", {}).get("p1", {})
         p_stats = player.get("stats", {"관찰": 1, "화술": 1, "손재주": 1})
         inventory = list(player.get("inventory", []))
         vital_name = player.get("vitalName") or self.profile["vitalName"]
@@ -920,7 +930,9 @@ class StandaloneRunner:
                 "tier": tier,
             },
         }
-        if "p1" in st.get("players", {}):
+        if pid in st.get("players", {}):
+            patch["playerUpdates"] = {pid: {"vital": vital}}
+        elif "p1" in st.get("players", {}):
             patch["playerUpdates"] = {"p1": {"vital": vital}}
         if dc_delta:
             patch["doomClockDelta"] = dc_delta
@@ -999,6 +1011,7 @@ class StandaloneRunner:
             }
 
         if act_type == "chargen":
+            pid = self._resolve_player_id(act, viewer)
             seed = act.get("seed")
             r1 = roll_dice("1d6", seed=seed)
             r2 = roll_dice("1d6", seed=(seed + 1) if isinstance(seed, int) else None)
@@ -1015,6 +1028,7 @@ class StandaloneRunner:
             vital_name = trt.get("vitalName") or self.profile["vitalName"]
             player_name = str(act.get("playerName") or f"당신({chosen_role.get('name')})")
             player_sheet = {
+                "playerId": pid,
                 "name": player_name,
                 "roleId": chosen_role.get("id"),
                 "role": chosen_role.get("name"),
@@ -1025,9 +1039,9 @@ class StandaloneRunner:
             }
             patch_res = self.rt.apply_patch(
                 {
-                    "currentScene": 0,
+                    "currentScene": st.get("currentScene", 0),
                     "worldFlags": {"chargen_done": True},
-                    "playerUpdates": {"p1": player_sheet},
+                    "playerUpdates": {pid: player_sheet},
                 }
             )
             cur_sc = scenes[0] if scenes else {}
@@ -1146,7 +1160,8 @@ class StandaloneRunner:
                 return self._step_trpg({"type": "ending"}, viewer)
             sc = scenes[idx]
             choices = sc.get("choices", [])
-            player = st.get("players", {}).get("p1", {})
+            pid = self._resolve_player_id(act, viewer)
+            player = st.get("players", {}).get(pid) or st.get("players", {}).get("p1", {})
             p_stats = player.get("stats", {})
 
             if act_type == "choose":
@@ -1244,8 +1259,8 @@ class StandaloneRunner:
                 "pendingRoll": None,
                 "worldFlags": flags_update,
                 "currentScene": next_scene if next_scene < len(scenes) else len(scenes),
-                "playerUpdates": {"p1": {"vital": vital, "inventory": inv}},
-                "clueTransfers": [{"clue": clue, "owner": "p1", "public": True}] if clue else [],
+                "playerUpdates": {pid: {"vital": vital, "inventory": inv}},
+                "clueTransfers": [{"clue": clue, "owner": pid, "public": True}] if clue else [],
             }
             if dc_delta:
                 patch["doomClockDelta"] = dc_delta

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수몰지 4번지 — QwapScenario 실시간 멀티플레이 테이블</title>
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --panel: #151923;
+      --border: #272f42;
+      --accent: #d4a853;
+      --danger: #e05a5a;
+      --ok: #58c48d;
+      --text: #e8ecf4;
+      --muted: #9aa4b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: radial-gradient(circle at top, #172030, var(--bg) 60%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      padding: 12px 18px; background: rgba(12,14,19,0.92); border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
+      background: #1f2636; border: 1px solid var(--border); color: var(--accent);
+    }
+    .pips { display: inline-flex; gap: 5px; vertical-align: middle; margin-left: 6px; }
+    .pip { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--danger); }
+    .pip.lit { background: var(--danger); box-shadow: 0 0 8px rgba(224,90,90,0.65); }
+    main { max-width: 1180px; width: 100%; margin: 16px auto; padding: 0 14px; flex: 1; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1.5fr 1.1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    h1, h2, h3 { margin: 0 0 10px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0e121a; color: var(--text); font-size: 14px;
+    }
+    button {
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: #232b3e; color: var(--text); cursor: pointer; font-size: 14px;
+    }
+    button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    button.danger { background: rgba(224,90,90,0.18); border-color: var(--danger); color: #ffb4b4; }
+    button:hover { filter: brightness(1.08); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .choice-btn { text-align: left; padding: 10px 12px; }
+    .feed { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg {
+      padding: 10px 12px; border-radius: 8px; background: #10141e; border: 1px solid #202739;
+      white-space: pre-wrap; font-size: 13.5px; line-height: 1.55;
+    }
+    .msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .gm-box { border-color: rgba(212,168,83,0.55); background: #191611; }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #1c2436; border: 1px solid var(--accent);
+      padding: 10px 14px; border-radius: 8px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <strong id="hdrTitle">수몰지 4번지 · QwapScenario Live</strong>
+      <span id="hdrRoom" class="pill">로비 대기</span>
+      <span id="hdrRole" class="pill">-</span>
+      <span id="hdrSse" class="pill" style="color:var(--muted)">SSE 미연결</span>
+    </div>
+    <div class="row">
+      <span class="muted">위기 시계 <span id="doomPips" class="pips"></span></span>
+      <button id="copyInviteBtn" style="display:none">초대 링크 복사</button>
+      <button id="openFeedbackBtn" class="danger" style="display:none">어색함/버그 제보 (QwapLab)</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 로비 -->
+    <section id="lobbyView" class="card">
+      <h2>실시간 멀티플레이 방 입장 (폰 · PC · GM 태블릿 동기화)</h2>
+      <p class="muted">서버가 좌석별 256-bit 토큰으로 시점 방화벽을 강제합니다. 플레이어 기기에서는 GM 진실이나 타인의 비공개 시트를 볼 수 없습니다.</p>
+      <div class="row" style="margin-top:12px;">
+        <div style="flex:1; min-width:220px;">
+          <label class="muted">닉네임</label>
+          <input id="nickInput" placeholder="예: 사비" value="모험가" />
+        </div>
+        <div style="flex:1; min-width:200px;">
+          <label class="muted">방 코드 (참가 시)</label>
+          <input id="roomCodeInput" placeholder="예: TM-A1B2" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button id="createRoomBtn" class="primary">새 방 만들기 (GM으로 시작)</button>
+        <button id="joinRoomBtn">코드로 플레이어 참가</button>
+        <button id="refreshRoomsBtn">열린 방 새로고침</button>
+      </div>
+      <div id="openRoomsBox" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- 플레이 테이블 -->
+    <section id="playView" style="display:none;">
+      <div class="grid">
+        <!-- 좌측: 내 시트 & 파티원 -->
+        <div>
+          <div class="card">
+            <h3>내 캐릭터 시트</h3>
+            <div id="mySheetBox" class="muted">아직 캐릭터가 생성되지 않았습니다.</div>
+          </div>
+          <div class="card">
+            <h3>접속 중인 파티원</h3>
+            <div id="membersBox" class="muted"></div>
+          </div>
+          <div id="gmPanel" class="card gm-box" style="display:none;">
+            <h3>GM 전용 (비공개 · Master Truth)</h3>
+            <div id="gmTruthBox" class="muted" style="white-space:pre-wrap;"></div>
+            <div class="row" style="margin-top:10px;">
+              <button id="gmClockMinusBtn">시계 -1</button>
+              <button id="gmClockPlusBtn">시계 +1</button>
+              <button id="gmNextSceneBtn" class="primary">다음 장면 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 중앙: 현재 장면 & 자유 행동 -->
+        <div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <h2 id="sceneTitle">장면 대기 중</h2>
+              <span id="versionPill" class="pill">v0</span>
+            </div>
+            <p id="sceneDesc" style="line-height:1.65; white-space:pre-wrap;"></p>
+            <div id="actionsBox" class="choices"></div>
+            <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+            <label class="muted">자유 행동 선언 (예상 밖의 행동 · 부정문 · 복합 행동 모두 가능)</label>
+            <form id="freeformForm" class="row" style="margin-top:6px;">
+              <input id="freeformInput" style="flex:1;" placeholder="예: 트럭은 건드리지 말고 확성기로 크게 사이렌을 틀어 본다!" autocomplete="off" />
+              <button type="submit" class="primary">행동 선언</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 우측: 실시간 SSE 피드 -->
+        <div class="card">
+          <h3>실시간 세션 로그 (SSE)</h3>
+          <div id="feedBox" class="feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QwapLab 피드백 모달 -->
+    <section id="feedbackModal" class="card" style="display:none; border-color:var(--danger);">
+      <h3>QwapLab 실플레이 피드백 제보</h3>
+      <p class="muted">어색한 의도 해석, 상태 오류, 부자연스러운 서술을 기록하면 QwapLab 회귀 테스트와 v5 학습에 바로 반영됩니다.</p>
+      <div class="row" style="margin-top:8px;">
+        <select id="fbCategory" style="max-width:220px;">
+          <option value="intent_miss">의도 해석 오해</option>
+          <option value="unnatural">서술이 부자연스러움</option>
+          <option value="state_bug">상태/시계/기억 오류</option>
+          <option value="leak">스포일러/비밀 유출 의심</option>
+          <option value="fun_note">재미·개선 아이디어</option>
+        </select>
+        <input id="fbExpected" style="flex:1;" placeholder="기대한 의도 또는 반응 (선택)" />
+      </div>
+      <textarea id="fbNote" rows="3" style="margin-top:8px;" placeholder="방금 어떤 점이 어색했는지 편하게 적어 주세요..."></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button id="fbSubmitBtn" class="primary">QwapLab에 기록</button>
+        <button id="fbCancelBtn">닫기</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/qwapqwap_client.js"></script>
+  <script>
+    const client = new window.QwapRoomClient(window.location.origin);
+    let lastPlayerText = "";
+    let lastEngineOutput = "";
+    let currentSnapshot = null;
+
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function renderDoom(val, maxVal) {
+      const box = $("doomPips");
+      box.innerHTML = "";
+      for (let i = 0; i < (maxVal || 4); i++) {
+        const sp = document.createElement("span");
+        sp.className = "pip" + (i < val ? " lit" : "");
+        box.appendChild(sp);
+      }
+    }
+
+    function renderSnapshot(snap) {
+      currentSnapshot = snap;
+      $("lobbyView").style.display = "none";
+      $("playView").style.display = "block";
+      $("copyInviteBtn").style.display = "inline-block";
+      $("openFeedbackBtn").style.display = "inline-block";
+      $("hdrRoom").textContent = snap.roomId;
+      $("hdrRole").textContent = `${snap.seat.playerName} (${snap.seat.role})`;
+      $("versionPill").textContent = `sync #${snap.stateVersion}`;
+
+      const isGm = snap.seat.viewer === "gm_only";
+      const v = snap.view || {};
+      const trpg = isGm ? (v.scenario?.talemoaRuntime || {}) : (v.trpg || {});
+      const state = isGm ? (v.state || {}) : {};
+      const doomVal = isGm ? (state.doomClock || 0) : (trpg.doomClock || 0);
+      const doomMax = isGm ? (state.doomClockMax || 4) : (trpg.doomClockMax || 4);
+      renderDoom(doomVal, doomMax);
+
+      // Scene
+      const curScene = isGm
+        ? (trpg.scenes || [])[state.currentScene || 0]
+        : trpg.currentScene;
+      $("sceneTitle").textContent = curScene ? curScene.name : (v.title || "세션 진행 중");
+      $("sceneDesc").textContent = curScene ? curScene.desc : (trpg.intro || v.publicSummary || "");
+
+      // My character sheet
+      const players = isGm ? (state.players || {}) : (trpg.players || {});
+      const mine = players[snap.seat.playerId];
+      if (isGm) {
+        $("mySheetBox").textContent = `GM 마스터 좌석 (등록 플레이어 ${Object.keys(players).length}명)`;
+      } else if (mine) {
+        const stats = Object.entries(mine.stats || {}).map(([k, val]) => `${k} ${val >= 0 ? "+" : ""}${val}`).join(" · ");
+        $("mySheetBox").innerHTML = `<strong>${mine.name}</strong> (${mine.role})<br/>${mine.vitalName || "이성"}: ${mine.vital}<br/>${stats}<br/>소지품: ${(mine.inventory || []).join(", ")}`;
+      } else {
+        $("mySheetBox").textContent = "아래 [캐릭터 생성] 버튼을 눌러 주사위를 굴려 주세요!";
+      }
+
+      // Members
+      $("membersBox").innerHTML = (snap.members || []).map((m) => `• ${m.playerName} (${m.role})`).join("<br/>");
+
+      // GM panel (STRICTLY hidden unless server issued gm_only view!)
+      if (isGm) {
+        $("gmPanel").style.display = "block";
+        const canons = (v.scenario?.canon || []).map((c) => (typeof c === "string" ? c : c.fact)).join("\n• ");
+        $("gmTruthBox").textContent = `• ${canons}`;
+      } else {
+        $("gmPanel").style.display = "none";
+      }
+
+      // Actions
+      const actBox = $("actionsBox");
+      actBox.innerHTML = "";
+      (snap.actions || []).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = item.label;
+        btn.onclick = async () => {
+          try {
+            lastPlayerText = item.label;
+            const r = await client.step(item.action);
+            lastEngineOutput = r.narration || "";
+          } catch (err) { toast(err.message); }
+        };
+        actBox.appendChild(btn);
+      });
+
+      // Live Feed
+      const feed = $("feedBox");
+      feed.innerHTML = "";
+      (snap.feed || []).forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "msg";
+        div.innerHTML = `<div class="meta">${m.speaker || "SYSTEM"} · ${m.type || ""}</div>`;
+        const body = document.createElement("div");
+        body.textContent = m.text || "";
+        div.appendChild(body);
+        feed.appendChild(div);
+      });
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function connectLive() {
+      client.subscribeEvents(
+        (evt) => {
+          $("hdrSse").textContent = "SSE 실시간 동기화 중";
+          $("hdrSse").style.color = "var(--ok)";
+          if (evt.snapshot) renderSnapshot(evt.snapshot);
+        },
+        () => {
+          $("hdrSse").textContent = "SSE 재연결 중...";
+          $("hdrSse").style.color = "var(--danger)";
+        }
+      );
+    }
+
+    async function refreshRooms() {
+      try {
+        const res = await client.listRooms();
+        const box = $("openRoomsBox");
+        if (!res.rooms || !res.rooms.length) {
+          box.innerHTML = `<span class="muted">열린 방이 없습니다. 새 방을 만들어 시작해 보세요.</span>`;
+          return;
+        }
+        box.innerHTML = "";
+        res.rooms.forEach((rm) => {
+          const btn = document.createElement("button");
+          btn.style.marginRight = "8px";
+          btn.style.marginBottom = "6px";
+          btn.textContent = `${rm.roomId} · ${rm.scenarioTitle} (${rm.memberCount}명)`;
+          btn.onclick = () => { $("roomCodeInput").value = rm.roomId; };
+          box.appendChild(btn);
+        });
+      } catch (err) { toast(err.message); }
+    }
+
+    $("createRoomBtn").onclick = async () => {
+      try {
+        const res = await client.createRoom($("nickInput").value + "의 수몰지 4번지");
+        toast(`방 생성 완료: ${res.roomId} (GM 좌석)`);
+        const snap = await client.getView();
+        renderSnapshot(snap);
+        connectLive();
+      } catch (err) { toast(err.message); }
+    };
+
+    $("joinRoomBtn").onclick = async () => {
+      const code = $("roomCodeInput").value.trim().toUpperCase();
+      if (!code) return toast("방 코드를 입력해 주세요.");
+      try {
+        await client.joinRoom(code, { playerName: $("nickInput").value.trim() || "플레이어" });
+        toast(`${code} 방에 입장했습니다!`);
+        const snap = await client.getView();
+        renderSnapshot(snap);
+        connectLive();
+      } catch (err) { toast(err.message); }
+    };
+
+    $("refreshRoomsBtn").onclick = refreshRooms;
+
+    $("freeformForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const txt = $("freeformInput").value.trim();
+      if (!txt) return;
+      $("freeformInput").value = "";
+      try {
+        lastPlayerText = txt;
+        const r = await client.freeform(txt);
+        lastEngineOutput = r.narration || "";
+      } catch (err) { toast(err.message); }
+    };
+
+    $("gmClockMinusBtn").onclick = () => client.gmPatch({ doomClockDelta: -1, doomClockReason: "GM 조정" }).catch((e) => toast(e.message));
+    $("gmClockPlusBtn").onclick = () => client.gmPatch({ doomClockDelta: 1, doomClockReason: "GM 위기 가중" }).catch((e) => toast(e.message));
+    $("gmNextSceneBtn").onclick = () => {
+      const cur = currentSnapshot?.view?.state?.currentScene || 0;
+      client.gmPatch({ currentScene: cur + 1 }).catch((e) => toast(e.message));
+    };
+
+    $("copyInviteBtn").onclick = async () => {
+      const url = `${window.location.origin}/?room=${encodeURIComponent(client.roomId)}`;
+      await navigator.clipboard.writeText(url).catch(() => {});
+      toast(`초대 링크 복사됨: ${url}`);
+    };
+
+    $("openFeedbackBtn").onclick = () => { $("feedbackModal").style.display = "block"; };
+    $("fbCancelBtn").onclick = () => { $("feedbackModal").style.display = "none"; };
+    $("fbSubmitBtn").onclick = async () => {
+      try {
+        await client.submitFeedback({
+          category: $("fbCategory").value,
+          playerText: lastPlayerText,
+          engineOutput: lastEngineOutput,
+          expectedIntent: $("fbExpected").value.trim(),
+          note: $("fbNote").value.trim(),
+        });
+        $("fbNote").value = "";
+        $("fbExpected").value = "";
+        $("feedbackModal").style.display = "none";
+        toast("QwapLab 피드백이 기록되었습니다!");
+      } catch (err) { toast(err.message); }
+    };
+
+    // Pre-fill room code from ?room=TM-XXXX invite URL
+    const urlRoom = new URLSearchParams(window.location.search).get("room");
+    if (urlRoom) $("roomCodeInput").value = urlRoom.toUpperCase();
+    refreshRooms();
+  </script>
+</body>
+</html>
