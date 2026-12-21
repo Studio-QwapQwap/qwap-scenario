@@ -188,7 +188,82 @@ def test_submerged4_multiplayer_sheets_concurrency_and_feedback_ingestor():
             srv.server_close()
 
 
+def test_player_cannot_impersonate_or_choose_dice_seed():
+    sc = json.loads((ROOT_DIR / "examples" / "trpg_submerged4.json").read_text(encoding="utf-8-sig"))
+    kpkg = load_package(ROOT_DIR / "sim_lab" / "releases" / "knowledge_v4.json")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        mgr = RoomManager(sc, knowledge_pkg=kpkg, state_dir=Path(tmp), feedback_path=Path(tmp) / "fb.jsonl")
+        srv = create_room_http_server(mgr, host="127.0.0.1", port=0)
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{port}"
+
+        try:
+            # 1) Player cannot impersonate another seat via playerId/playerName
+            _, created = _req(f"{base}/rooms", "POST", {"roomName": "사칭 차단 테스트"})
+            rid = created["roomId"]
+            gm_tok = created["gmToken"]
+            _, alice = _req(f"{base}/rooms/{rid}/join", "POST", {"playerName": "Alice"})
+            tok_alice = alice["token"]
+
+            st_imp, _ = _req(
+                f"{base}/rooms/{rid}/step",
+                "POST",
+                {"action": {"type": "chargen", "playerId": "bob", "playerName": "Bob", "seed": 7}},
+                token=tok_alice,
+            )
+            assert st_imp == 200
+            _, view_a = _req(f"{base}/rooms/{rid}/view", "GET", token=tok_alice)
+            players = view_a["view"]["trpg"]["players"]
+            assert "bob" not in players, f"Impersonated seat 'bob' should not exist: {players}"
+            assert "p1" in players and players["p1"]["name"] == "Alice", players
+
+            # 2) Player-supplied seed=7 in chargen MUST be ignored -> outcomes vary across rooms
+            chargen_outcomes: set[tuple[str, tuple[str, ...]]] = set()
+            for idx in range(10):
+                _, c = _req(f"{base}/rooms", "POST", {"roomName": f"시드 테스트 {idx}"})
+                _, p = _req(f"{base}/rooms/{c['roomId']}/join", "POST", {"playerName": "Alice"})
+                st_cg, _ = _req(
+                    f"{base}/rooms/{c['roomId']}/step",
+                    "POST",
+                    {"action": {"type": "chargen", "seed": 7}},
+                    token=p["token"],
+                )
+                assert st_cg == 200
+                _, v = _req(f"{base}/rooms/{c['roomId']}/view", "GET", token=p["token"])
+                sheet = v["view"]["trpg"]["players"]["p1"]
+                chargen_outcomes.add((sheet.get("role", ""), tuple(sheet.get("inventory", []))))
+            assert len(chargen_outcomes) >= 2, f"Player seed=7 should not fix chargen: {chargen_outcomes}"
+
+            # 3) /roll ignores player seed, while GM may still specify seed
+            player_rolls = set()
+            for _ in range(10):
+                st_r, r_body = _req(f"{base}/rooms/{rid}/roll", "POST", {"formula": "1d100", "seed": 7}, token=tok_alice)
+                assert st_r == 200
+                player_rolls.add(r_body["total"])
+            assert len(player_rolls) >= 2, f"Player seed=7 should not fix /roll: {player_rolls}"
+
+            gm_rolls = set()
+            for _ in range(3):
+                st_g, g_body = _req(f"{base}/rooms/{rid}/roll", "POST", {"formula": "1d100", "seed": 7}, token=gm_tok)
+                assert st_g == 200
+                gm_rolls.add(g_body["total"])
+            assert len(gm_rolls) == 1, f"GM seed=7 should remain deterministic: {gm_rolls}"
+
+            # 4) XSS regression guard: no raw innerHTML interpolation in bridge or demo UI
+            bridge_src = (ROOT_DIR / "adapters" / "talemoa_bridge.js").read_text(encoding="utf-8")
+            assert "innerHTML" not in bridge_src, "talemoa_bridge.js must not use innerHTML"
+            demo_src = (ROOT_DIR / "demos" / "submerged4_live.html").read_text(encoding="utf-8")
+            assert "function esc(" in demo_src and "${esc(mine.name)}" in demo_src and "${esc(m.playerName)}" in demo_src
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 if __name__ == "__main__":
     test_mm_token_security_and_per_viewer_sse_isolation()
     test_submerged4_multiplayer_sheets_concurrency_and_feedback_ingestor()
-    print("ALL MULTI-DEVICE ROOM SERVER, SSE & QWAPLAB FEEDBACK QA TESTS PASSED (2/2)")
+    test_player_cannot_impersonate_or_choose_dice_seed()
+    print("ALL MULTI-DEVICE ROOM SERVER, SSE & QWAPLAB FEEDBACK QA TESTS PASSED (3/3)")

@@ -40,7 +40,10 @@
     const item = document.createElement("div");
     item.className = "log-item";
     item.style.whiteSpace = "pre-wrap";
-    item.innerHTML = `<strong style="color:#d4a853">[QwapScenario · ${who}]</strong> `;
+    const label = document.createElement("strong");
+    label.style.color = "#d4a853";
+    label.textContent = `[QwapScenario · ${who}] `;
+    item.appendChild(label);
     const span = document.createElement("span");
     span.textContent = text;
     item.appendChild(span);

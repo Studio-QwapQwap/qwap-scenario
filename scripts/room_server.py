@@ -203,8 +203,14 @@ class MultiplayerRoom:
 
             act = copy.deepcopy(action) if isinstance(action, dict) else {"type": "start"}
             act["viewer"] = seat["viewer"]
-            act.setdefault("playerId", seat["playerId"])
-            act.setdefault("playerName", seat["playerName"])
+            if seat["viewer"] == "gm_only":
+                act.setdefault("playerId", seat["playerId"])
+                act.setdefault("playerName", seat["playerName"])
+            else:
+                act["playerId"] = seat["playerId"]
+                act["playerName"] = seat["playerName"]
+                act.pop("seed", None)
+                act.pop("diceRoll", None)
 
             runner = StandaloneRunner(self.runtime, knowledge_pkg=self.knowledge_pkg)
             res = runner.step(act)
@@ -543,7 +549,8 @@ def create_room_http_server(
                         self._send_json(res)
                         return
                     if action == "roll":
-                        res = roll_dice(str(body.get("formula", "2d6")), seed=body.get("seed"))
+                        roll_seed = body.get("seed") if seat["viewer"] == "gm_only" else None
+                        res = roll_dice(str(body.get("formula", "2d6")), seed=roll_seed)
                         self._send_json(res)
                         return
                     if action == "feedback":
