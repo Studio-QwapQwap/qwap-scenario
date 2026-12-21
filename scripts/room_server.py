@@ -615,8 +615,11 @@ def create_room_http_server(
                 self._send_json({"error": str(exc)}, HTTPStatus.FORBIDDEN)
             except KeyError as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)
-            except Exception as exc:
+            except ValueError as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            except Exception as exc:
+                sys.stderr.write(f"[qwapqwap-rooms] ERROR (GET): {type(exc).__name__}: {_redact_log_secrets(str(exc))}\n")
+                self._send_json({"error": "요청 처리 중 내부 오류가 발생했습니다."}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
         def do_POST(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
@@ -685,9 +688,13 @@ def create_room_http_server(
                     latest = int(str(exc).split(":", 1)[1])
                     self._send_json({"error": "상태 버전이 변경되었습니다. 최신 상태를 반영 후 다시 시도하세요.", "latestVersion": latest}, HTTPStatus.CONFLICT)
                 else:
-                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
-            except Exception as exc:
+                    sys.stderr.write(f"[qwapqwap-rooms] ERROR (POST): {type(exc).__name__}: {_redact_log_secrets(str(exc))}\n")
+                    self._send_json({"error": "요청 처리 중 내부 오류가 발생했습니다."}, HTTPStatus.INTERNAL_SERVER_ERROR)
+            except ValueError as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            except Exception as exc:
+                sys.stderr.write(f"[qwapqwap-rooms] ERROR (POST): {type(exc).__name__}: {_redact_log_secrets(str(exc))}\n")
+                self._send_json({"error": "요청 처리 중 내부 오류가 발생했습니다."}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
         def log_message(self, fmt: str, *args: Any) -> None:
             safe_msg = _redact_log_secrets(fmt % args)

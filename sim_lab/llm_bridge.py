@@ -204,7 +204,7 @@ class GeminiRestTeacher(TeacherAdapter):
 
     def propose_generalization(self, failures: list[dict[str, Any]]) -> dict[str, Any]:
         self.budget.check_and_consume(est_tokens=1500)
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         prompt = (
             "다음 시뮬레이션 실패 사례들에서 범용 intentRules, worldRules, exceptionHandlers JSON만 출력하세요. "
             "특정 시나리오 정답 암기, 스포일러, GM 메타 용어 금지:\n"
@@ -216,7 +216,15 @@ class GeminiRestTeacher(TeacherAdapter):
                 "generationConfig": {"responseMimeType": "application/json"},
             }
         ).encode("utf-8")
-        req = Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+        req = Request(
+            url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.api_key,
+            },
+            method="POST",
+        )
         with urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         text = data["candidates"][0]["content"]["parts"][0]["text"]

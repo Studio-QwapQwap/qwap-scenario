@@ -167,10 +167,12 @@ def test_phase4_5_multi_cycle_studio_presets_and_slm_exports():
         assert mc["cyclesRun"] == 2 and mc["finalVersion"] >= 1
         final_pkg = mc["finalPackage"]
 
-        # 2) AdversarialPlayerAdapter + QualitativeJudgePanel check
+        # 2) AdversarialPlayerAdapter + QualitativeJudgePanel + Gemini header auth check
         adv = AdversarialPlayerAdapter(budget=BudgetGuard(max_calls=5))
         act_txt = adv.generate_action_text("creative", {"title": "테스트 세계"}, turn=1)
         assert "테스트 세계" in act_txt
+        bridge_src = (SIM_DIR / "llm_bridge.py").read_text(encoding="utf-8")
+        assert '"x-goog-api-key": self.api_key' in bridge_src and "?key=" not in bridge_src
 
         # 3) Phase 5 Studio Presets (TaleMoa + Manmulsang 60-turn + Long Branching Fantasy 6-chapter)
         presets = run_all_studio_presets(knowledge_pkg=final_pkg)
